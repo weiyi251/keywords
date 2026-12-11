@@ -129,6 +129,17 @@ class ThemePageStructureTest :
                 "R.layout.keywords_preference_entry"
         }
 
+        "自定义主题默认收起高级参数，图片相关行没图时不占位" {
+            // 2026-12-12 用户反馈「自定义主题太乱」：原来 13 行滑杆全铺在页面上。
+            // 现在默认只显示常用项；高级 5 行挂在折叠项下，图片相关行没图时隐藏。
+            val source = CUSTOM_SOURCE.readText()
+            source shouldContain "advancedExpanded"
+            source shouldContain "advancedRows.forEach { it.isVisible = advancedExpanded }"
+            source shouldContain "it.isVisible = hasImage"
+            // 折叠项本身必须能点，否则永远打不开
+            source shouldContain "advancedExpanded = !advancedExpanded"
+        }
+
         "滑块是页内滑杆，点了不弹窗" {
             val source = CUSTOM_SOURCE.readText()
             // androidx 的 SeekBarPreference 布局不走 preferenceStyle：一卡一组里缩进对不上、
@@ -209,6 +220,8 @@ class ThemePageStructureTest :
                     "custom_group_frost",
                     "custom_group_glass",
                     "custom_group_keyboard",
+                    "custom_appearance_advanced",
+                    "custom_appearance_advanced_summary",
                 )
             // 这四个是卡内小节标题（不是组标题），仍然需要
             val removed = listOf("product_appearance", "product_appearance_summary", "product_more_themes", "appearance_kind_title")

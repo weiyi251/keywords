@@ -113,4 +113,8 @@
     <string name="emoji_customization_hint_emojis">Emojis, space-separated, e.g. 😭 😢 😿</string>
     <string name="emoji_customization_add">Add</string>
     <string name="emoji_customization_empty">No custom emojis yet</string>
+
+    <!-- 自定义主题的高级参数折叠项（2026-12-12） -->
+    <string name="custom_appearance_advanced">Advanced glass</string>
+    <string name="custom_appearance_advanced_summary">Highlight, outline, corners and colors</string>
 </resources>

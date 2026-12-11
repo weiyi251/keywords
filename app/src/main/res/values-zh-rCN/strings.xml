@@ -585,4 +585,8 @@
     <string name="emoji_customization_hint_emojis">表情，空格分隔，如：😭 😢 😿</string>
     <string name="emoji_customization_add">添加</string>
     <string name="emoji_customization_empty">还没有自定义表情</string>
+
+    <!-- 自定义主题的高级参数折叠项（2026-12-12） -->
+    <string name="custom_appearance_advanced">高级玻璃参数</string>
+    <string name="custom_appearance_advanced_summary">高光、描边、圆角与颜色</string>
 </resources>

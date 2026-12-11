@@ -65,15 +65,23 @@ internal class CustomAppearanceSection(
 
     private var framerRow: FramerRow? = null
 
+    /** 「高级玻璃参数」折叠项与它管的那几行；默认收起，避免一屏全是滑杆。 */
+    private var advancedToggleRow: Preference? = null
+    private var advancedRows: List<Preference> = emptyList()
+    private var advancedExpanded = false
+
     private val ctx: Context get() = fragment.requireContext()
 
-    /** 把整段挂到主题页的「键盘主题」组末尾。 */
+    /**
+     * 把整段挂到主题页的「键盘主题」组末尾。
+     *
+     * 2026-12-12 重排（用户反馈「自定义主题太乱」）：从原来看不到头的 13 行压成
+     * 「背景图相关（有图才出现）→ 常显的玻璃/按键 → 高级参数（默认收起）」三段。
+     * 没设背景图时默认只看到 4 行，设了图才展开模糊那一组，细调参数收进折叠项，
+     * 不再让整页一屏全是滑杆。
+     */
     fun attachTo(group: PreferenceCategory) {
-        // ---- 取景预览：放最上面，它是整段调参的反馈面 ----
-        framerRow =
-            FramerRow(ctx).apply { onFramingChanged = ::applyFraming }.also { group.addPreference(it) }
-
-        // ---- 背景图片 ----
+        // ---- 背景图片：整段的入口，常显 ----
         val pick =
             Preference(ctx).apply {
                 setTitle(R.string.custom_appearance_pick_image)
@@ -88,6 +96,10 @@ internal class CustomAppearanceSection(
             }
         pickRow = pick
         group.addPreference(pick)
+
+        // ---- 以下三组图片相关行只在有背景图时出现 ----
+        framerRow =
+            FramerRow(ctx).apply { onFramingChanged = ::applyFraming }.also { group.addPreference(it) }
 
         val history = HistoryRow(ctx).apply { onPick = ::selectBackground }
         historyRow = history
@@ -125,55 +137,70 @@ internal class CustomAppearanceSection(
         group.addPreference(dim)
         imageOnlyPrefs = listOf(blur, dim)
 
-        // ---- 玻璃材质：不依赖背景图 ----
-        // 这几行管的是「玻璃本身」那一层（底色、高光、描边、圆角、强调色）。
-        // 没图时面板走纯色底，这几层照样叠得上，所以不进 imageOnlyPrefs
+        // ---- 常显的玻璃 / 按键参数：最常用的两根 ----
         group.addPreference(
             slider("custom_appearance_panel_opacity", R.string.custom_appearance_panel_opacity, 0, 100, CustomAppearance.panelOpacity(), "%") {
                 CustomAppearance.setPanelOpacity(it)
             },
         )
         group.addPreference(
-            slider("custom_appearance_specular", R.string.custom_appearance_specular, 0, 100, CustomAppearance.specularPercent(), "%") {
-                CustomAppearance.setSpecularPercent(it)
-            },
-        )
-        group.addPreference(
-            slider("custom_appearance_hairline", R.string.custom_appearance_hairline, 0, 100, CustomAppearance.hairlinePercent(), "%") {
-                CustomAppearance.setHairlinePercent(it)
-            },
-        )
-        group.addPreference(
-            slider("custom_appearance_corner", R.string.custom_appearance_corner, 0, 28, CustomAppearance.cornerDp()) {
-                CustomAppearance.setCornerDp(it)
-            },
-        )
-
-        group.addPreference(
-            colorRow(
-                "custom_appearance_tint",
-                R.string.custom_appearance_tint,
-                { CustomAppearance.frostTint() },
-                CustomAppearance::setFrostTint,
-            ),
-        )
-        group.addPreference(
-            colorRow(
-                "custom_appearance_accent",
-                R.string.custom_appearance_accent,
-                { CustomAppearance.accent() },
-                CustomAppearance::setAccent,
-            ),
-        )
-
-        // ---- 按键 ----
-        group.addPreference(
             slider("custom_appearance_key_opacity", R.string.custom_appearance_key_opacity, 20, 100, CustomAppearance.keyOpacity(), "%") {
                 CustomAppearance.setKeyOpacity(it)
             },
         )
 
+        // ---- 高级参数：默认收起，点一下展开 ----
+        val advancedToggle =
+            Preference(ctx).apply {
+                layoutResource = R.layout.keywords_preference_nested
+                isIconSpaceReserved = false
+                setTitle(R.string.custom_appearance_advanced)
+                setSummary(R.string.custom_appearance_advanced_summary)
+                setOnPreferenceClickListener {
+                    advancedExpanded = !advancedExpanded
+                    applyAdvancedState()
+                    true
+                }
+            }
+        group.addPreference(advancedToggle)
+        advancedToggleRow = advancedToggle
+
+        val advanced =
+            listOf(
+                slider("custom_appearance_specular", R.string.custom_appearance_specular, 0, 100, CustomAppearance.specularPercent(), "%") {
+                    CustomAppearance.setSpecularPercent(it)
+                },
+                slider("custom_appearance_hairline", R.string.custom_appearance_hairline, 0, 100, CustomAppearance.hairlinePercent(), "%") {
+                    CustomAppearance.setHairlinePercent(it)
+                },
+                slider("custom_appearance_corner", R.string.custom_appearance_corner, 0, 28, CustomAppearance.cornerDp()) {
+                    CustomAppearance.setCornerDp(it)
+                },
+                colorRow(
+                    "custom_appearance_tint",
+                    R.string.custom_appearance_tint,
+                    { CustomAppearance.frostTint() },
+                    CustomAppearance::setFrostTint,
+                ),
+                colorRow(
+                    "custom_appearance_accent",
+                    R.string.custom_appearance_accent,
+                    { CustomAppearance.accent() },
+                    CustomAppearance::setAccent,
+                ),
+            )
+        advancedRows = advanced
+        advanced.forEach { group.addPreference(it) }
+
         applyImageState()
+        applyAdvancedState()
+    }
+
+    /** 高级参数展开 / 收起。收起时隐藏那 5 行，标题用 ▸/▾ 明确可点。 */
+    private fun applyAdvancedState() {
+        advancedRows.forEach { it.isVisible = advancedExpanded }
+        val label = ctx.getString(R.string.custom_appearance_advanced)
+        advancedToggleRow?.setTitle(if (advancedExpanded) "$label ▾" else "$label ▸")
     }
 
     /**
@@ -245,12 +272,16 @@ internal class CustomAppearanceSection(
         // 提示挂在行下方那行小字上，不额外占一行。
         val imageHint = if (hasImage) null else ctx.getString(R.string.custom_appearance_needs_image)
         imageOnlyPrefs.forEach {
+            // 2026-12-12：没图时直接隐藏，而不是留一行灰掉的滑杆占位置。
+            // 选图那一行就在上面，看到图之后这些行自然出现。
+            it.isVisible = hasImage
             it.isEnabled = hasImage
             if (it is SliderRow) it.setHint(imageHint)
         }
-        // 模糊强度：没图或没开毛玻璃都拖不动——模糊 0 像素等于没开，写了也不生效
+        // 模糊强度：没图时隐藏；有图但没开毛玻璃时显示但拖不动
         blurRadiusRow?.let {
             val blurOn = CustomAppearance.blurEnabled()
+            it.isVisible = hasImage
             it.isEnabled = hasImage && blurOn
             it.setHint(
                 when {
