@@ -68,6 +68,17 @@ class EmojiWiringGuardTest :
             (source.contains("EmojiCandidateRegistry.clear()")) shouldBe true
         }
 
+        test("改 emoji 数量必须立刻重绘候选栏，不能等下一次候选刷新") {
+            val source = read("app/src/main/java/com/osfans/trime/ime/candidates/compact/CompactCandidateDelegate.kt")
+            // 2026-12-11：renderCandidates 虽然每帧读 emojiCandidateCount，
+            // 但改偏好本身不触发重绘，用户改完当下看不到变化。必须像译词开关那样
+            // 注册 OnChangeListener → clearWidthCache + renderCandidates。
+            (source.contains("private val emojiCountListener")) shouldBe true
+            (source.contains("PreferenceDelegate.OnChangeListener<Int>")) shouldBe true
+            (source.contains("registerOnChangeListener(emojiCountListener)")) shouldBe true
+            (source.contains("unregisterOnChangeListener(emojiCountListener)")) shouldBe true
+        }
+
         test("emoji 格子不能参与译词查库") {
             val source = read("app/src/main/java/com/osfans/trime/ime/candidates/compact/CompactCandidateDelegate.kt")
             // presentations 那段必须有 emoji 短路分支，否则会拿 emoji 当中文词查词典。

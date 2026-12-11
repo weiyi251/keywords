@@ -412,6 +412,20 @@ class CompactCandidateDelegate : InputBroadcastReceiver {
             view.width.takeIf { it > 0 }?.let(::renderCandidates)
         }
 
+    /**
+     * 「候选旁的 emoji」改值后必须立刻重排候选栏。
+     *
+     * 2026-12-11 实测：这里原先没有监听器，虽然 renderCandidates 每帧读次数值，
+     * 但改偏好本身不触发重绘——用户改完当下看不到变化，要等下一次候选刷新才生效，
+     * 表现就是「数量调整没作用」。与上面两个译词开关同构，补上即可。
+     */
+    @Keep
+    private val emojiCountListener =
+        PreferenceDelegate.OnChangeListener<Int> { _, _ ->
+            clearWidthCache()
+            view.width.takeIf { it > 0 }?.let(::renderCandidates)
+        }
+
     private val cloudTranslationListener: () -> Unit = {
         clearWidthCache()
         view.width.takeIf { it > 0 }?.let(::renderCandidates)
@@ -1035,6 +1049,8 @@ class CompactCandidateDelegate : InputBroadcastReceiver {
                             .registerOnChangeListener(translationEnabledListener)
                         candidatePreferences.compactTranslationMode
                             .registerOnChangeListener(translationModeListener)
+                        candidatePreferences.emojiCandidateCount
+                            .registerOnChangeListener(emojiCountListener)
                         CloudCandidateTranslationRepository.addListener(cloudTranslationListener)
                     }
 
@@ -1045,6 +1061,8 @@ class CompactCandidateDelegate : InputBroadcastReceiver {
                             .unregisterOnChangeListener(translationEnabledListener)
                         candidatePreferences.compactTranslationMode
                             .unregisterOnChangeListener(translationModeListener)
+                        candidatePreferences.emojiCandidateCount
+                            .unregisterOnChangeListener(emojiCountListener)
                         CloudCandidateTranslationRepository.removeListener(cloudTranslationListener)
                         renderGeneration += 1
                         renderJob?.cancel()
