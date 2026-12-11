@@ -511,8 +511,8 @@ private class StatsBars(
  * 现在改成页内一个真正的 EditText：点一下就弹键盘，边打边看候选栏，
  * 也不需要「关掉浮层」这一步。
  *
- * `IME_FLAG_NO_PERSONALIZED_LEARNING` 必须关掉个人化学习：这是试打框，
- * 用户在这里打的字不应该进入系统的输入法学习记录。
+ * 这里刻意不做任何 IME 特殊标记：试打框要和普通应用输入框一样，
+ * 能正常参与联想与学习，否则首页看不到候选联想。
  */
 private class TryInputField(
     context: Context,
@@ -523,8 +523,6 @@ private class TryInputField(
         setTextColor(ContextCompat.getColor(context, R.color.keywords_cocoa))
         textSize = 16f
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-        imeOptions = android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING or
-            android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
         background = GradientDrawable().apply {
             setColor(ContextCompat.getColor(context, R.color.keywords_segment_surface))
             cornerRadius = context.resources.displayMetrics.density * 12

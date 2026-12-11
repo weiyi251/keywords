@@ -75,8 +75,9 @@ class HomePageStructureTest :
             val source = HOME.readText()
             source shouldContain "class TryInputField"
             source shouldContain "EditText"
-            // 试打的内容不该进系统的输入法学习记录
-            source shouldContain "IME_FLAG_NO_PERSONALIZED_LEARNING"
+            // 试打框要和普通应用输入框一样参与联想与学习，不能再带隐私/全屏标记
+            source shouldNotContain "IME_FLAG_NO_PERSONALIZED_LEARNING"
+            source shouldNotContain "IME_FLAG_NO_EXTRACT_UI"
         }
 
         "首页不再自己选配色，配色只在主题页改" {
