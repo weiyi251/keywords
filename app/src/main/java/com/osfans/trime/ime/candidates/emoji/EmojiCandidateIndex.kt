@@ -43,6 +43,8 @@ internal object EmojiCandidateIndex {
         context: Context,
         language: String = "zh",
     ) {
+        // 用户自定义覆盖是独立的小表，先初始化；读失败不影响内置表。
+        EmojiCustomization.ensureLoaded(context)
         if (loadedLanguage == language && table.isNotEmpty()) return
         synchronized(this) {
             if (loadedLanguage == language && table.isNotEmpty()) return
@@ -85,14 +87,34 @@ internal object EmojiCandidateIndex {
         }
     }
 
-    /** 这个词能挂的 emoji，按优先级排好；没有则空列表。 */
+    /**
+     * 这个词能挂的 emoji，按优先级排好；没有则空列表。
+     *
+     * 2026-12-12：用户自定义覆盖优先——命中的词直接按用户给的顺序返回，
+     * 不再进内置表的 LRU 缓存（否则改了顺序会被旧缓存冻住）。
+     */
     fun of(word: String): List<String> {
         if (word.isEmpty()) return emptyList()
+        val custom = EmojiCustomization.overrideFor(word)
+        if (!custom.isNullOrEmpty()) return custom
         val hit = cache[word]
         if (hit != null) return hit
         val result = table[word].orEmpty()
         cache[word] = result
         return result
+    }
+
+    /**
+     * 纯函数版优先级解析：自定义非空先用自定义，否则用内置。便于 JVM 单测，
+     * 生产路径由 [of] 直接调用同样的规则。
+     */
+    internal fun resolve(
+        word: String,
+        custom: Map<String, List<String>>,
+        builtin: Map<String, List<String>>,
+    ): List<String> {
+        custom[word]?.takeIf { it.isNotEmpty() }?.let { return it }
+        return builtin[word].orEmpty()
     }
 
     /** 测试用：清掉已加载的表与缓存，回到未加载状态。 */

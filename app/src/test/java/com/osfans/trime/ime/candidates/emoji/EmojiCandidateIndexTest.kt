@@ -21,7 +21,27 @@ import java.io.File
 class EmojiCandidateIndexTest :
     FunSpec({
 
-        afterEach { EmojiCandidateIndex.resetForTest() }
+        afterEach {
+            EmojiCandidateIndex.resetForTest()
+            EmojiCustomization.resetForTest()
+        }
+
+        test("自定义覆盖优先于内置表，并按用户顺序") {
+            EmojiCandidateIndex.loadFromLines(listOf("哭\t😢", "哭\t😭"))
+            EmojiCustomization.installForTest(mapOf("哭" to listOf("😭", "😿")))
+            EmojiCandidateIndex.of("哭") shouldContainExactly listOf("😭", "😿")
+            // 删掉覆盖后回到内置表（且不会被缓存冻住）。
+            EmojiCustomization.resetForTest()
+            EmojiCandidateIndex.of("哭") shouldContainExactly listOf("😢", "😭")
+        }
+
+        test("resolve 纯函数：自定义非空优先，否则内置") {
+            EmojiCandidateIndex.resolve("哭", mapOf("哭" to listOf("a")), mapOf("哭" to listOf("b"))) shouldBe
+                listOf("a")
+            EmojiCandidateIndex.resolve("哭", emptyMap(), mapOf("哭" to listOf("b"))) shouldBe listOf("b")
+            EmojiCandidateIndex.resolve("哭", mapOf("哭" to emptyList()), mapOf("哭" to listOf("b"))) shouldBe
+                listOf("b")
+        }
 
         test("同词多行按出现顺序保留") {
             EmojiCandidateIndex.loadFromLines(

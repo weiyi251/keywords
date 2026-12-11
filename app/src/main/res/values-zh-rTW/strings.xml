@@ -579,4 +579,13 @@
     <string name="home_try_inline">在這裡試打</string>
     <string name="home_try_hint">打字試試鍵盤與候選欄</string>
     <string name="keywords_dialog_close">關閉</string>
+
+    <!-- 自訂候選表情（2026-12-12） -->
+    <string name="emoji_customization">自訂表情</string>
+    <string name="emoji_customization_summary">為詞指定顯示哪些表情、按什麼順序顯示</string>
+    <string name="emoji_customization_desc">為某個詞指定顯示哪些表情、按什麼順序。命中後優先於內建表情表；刪除該條即恢復內建。</string>
+    <string name="emoji_customization_hint_word">詞，如：哭</string>
+    <string name="emoji_customization_hint_emojis">表情，空格分隔，如：😭 😢 😿</string>
+    <string name="emoji_customization_add">新增</string>
+    <string name="emoji_customization_empty">還沒有自訂表情</string>
 </resources>

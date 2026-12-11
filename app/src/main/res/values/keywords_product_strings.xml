@@ -104,4 +104,13 @@
     <string name="home_try_inline">Try it here</string>
     <string name="home_try_hint">Type here to try the keyboard</string>
     <string name="keywords_dialog_close">Close</string>
+
+    <!-- 自定义候选表情（2026-12-12） -->
+    <string name="emoji_customization">Custom emojis</string>
+    <string name="emoji_customization_summary">Choose which emojis appear for a word, and in what order</string>
+    <string name="emoji_customization_desc">Give a word its own emojis and order. These override the built-in table; delete an entry to fall back.</string>
+    <string name="emoji_customization_hint_word">Word, e.g. hello</string>
+    <string name="emoji_customization_hint_emojis">Emojis, space-separated, e.g. 😭 😢 😿</string>
+    <string name="emoji_customization_add">Add</string>
+    <string name="emoji_customization_empty">No custom emojis yet</string>
 </resources>

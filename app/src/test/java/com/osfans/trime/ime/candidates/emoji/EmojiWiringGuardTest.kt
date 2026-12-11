@@ -68,6 +68,17 @@ class EmojiWiringGuardTest :
             (source.contains("EmojiCandidateRegistry.clear()")) shouldBe true
         }
 
+        test("自定义表情覆盖必须在查内置表与缓存之前生效") {
+            // 2026-12-12：用户可给某个词指定 emoji 与顺序。若 of() 先读缓存/内置表，
+            // 自定义顺序会被旧值挡住，表现是「改了没反应」。
+            val source = read("app/src/main/java/com/osfans/trime/ime/candidates/emoji/EmojiCandidateIndex.kt")
+            val ofStart = source.indexOf("fun of(word: String)")
+            val custom = source.indexOf("EmojiCustomization.overrideFor(word)", ofStart)
+            val cache = source.indexOf("val hit = cache[word]", ofStart)
+            (ofStart in 0 until custom) shouldBe true
+            (custom in 0 until cache) shouldBe true
+        }
+
         test("改 emoji 数量必须立刻重绘候选栏，不能等下一次候选刷新") {
             val source = read("app/src/main/java/com/osfans/trime/ime/candidates/compact/CompactCandidateDelegate.kt")
             // 2026-12-11：renderCandidates 虽然每帧读 emojiCandidateCount，

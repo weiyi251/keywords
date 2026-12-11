@@ -14,6 +14,7 @@ import com.osfans.trime.ui.main.footprints.InputFootprintsFragment
 import com.osfans.trime.ui.main.footprints.TypingStatsFragment
 import com.osfans.trime.ui.main.settings.CandidatesSettingsFragment
 import com.osfans.trime.ui.main.settings.ClipboardSettingsFragment
+import com.osfans.trime.ui.main.settings.EmojiCustomizationFragment
 import com.osfans.trime.ui.main.settings.GeneralSettingsFragment
 import com.osfans.trime.ui.main.settings.HandwritingSettingsFragment
 import com.osfans.trime.ui.main.settings.KeyboardSettingsFragment
@@ -86,6 +87,10 @@ sealed class NavigationRoute : Parcelable {
     @Serializable
     data object CloudTranslation : NavigationRoute()
 
+    /** 自定义候选表情与顺序（候选窗口设置页进入）。 */
+    @Serializable
+    data object EmojiCustomization : NavigationRoute()
+
     @Serializable
     data object Handwriting : NavigationRoute()
 
@@ -146,6 +151,9 @@ sealed class NavigationRoute : Parcelable {
             }
             fragment<CandidatesSettingsFragment, CandidatesWindow> {
                 label = ctx.getString(R.string.candidates_window)
+            }
+            fragment<EmojiCustomizationFragment, EmojiCustomization> {
+                label = ctx.getString(R.string.emoji_customization)
             }
             fragment<ClipboardSettingsFragment, Clipboard> {
                 label = ctx.getString(R.string.clipboard)
