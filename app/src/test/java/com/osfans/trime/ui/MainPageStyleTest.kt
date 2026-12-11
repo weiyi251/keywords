@@ -101,6 +101,18 @@ class MainPageStyleTest :
             layout.countOf(PLAIN_BUTTON) shouldBeExactly 2
         }
 
+        "按键反馈四档排成 2×2，避免大字号下挤成一行" {
+            // 4 档反馈一行 4 段时，最长的「声音+触感」在 14sp 已贴边；
+            // 2×2 给每段近一倍宽度，系统字号放大后仍能保持单行（HIG：大字号减少横向列数）。
+            val feedback =
+                layout
+                    .substringAfter("""android:text="@string/keyboard_feedback_preset"""")
+                    .substringBefore("""<!-- 这行与分隔线同生同灭""")
+            feedback.countOf(ITEM) shouldBeExactly 4
+            feedback.countOf("""android:orientation="horizontal"""") shouldBeExactly 2
+            feedback.countOf("""android:layout_marginTop="4dp"""") shouldBeExactly 1
+        }
+
         "行高统一 56dp，说明文字一律 13sp 次要色" {
             // 五组后组五(手写)也是一个 56dp 入口行，共 5。分段控件所在的行是 padding 撑高，不写 minHeight。
             layout.countOf("""android:minHeight="56dp"""") shouldBeExactly 5

@@ -456,49 +456,63 @@
                     android:text="@string/keyboard_feedback_preset"
                     android:textAppearance="@style/TextAppearance.KeyWords.SettingTitle" />
 
+                <!-- 4 档反馈排成 2×2：一行 4 段时「声音+触感」在 14sp 下已贴边，
+                     系统字号调大后会挤成两行或截断。HIG 要求大字号时减少横向列数。 -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/keywords_segment_track"
-                    android:orientation="horizontal"
+                    android:orientation="vertical"
                     android:padding="2dp">
 
-                    <androidx.appcompat.widget.AppCompatButton
-                        android:id="@+id/feedback_silent"
-                        style="@style/Widget.KeyWords.SegmentItem"
-                        android:layout_width="0dp"
-                        android:layout_height="48dp"
-                        android:layout_weight="1"
-                        android:text="@string/keyboard_feedback_silent" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
 
-                    <androidx.appcompat.widget.AppCompatButton
-                        android:id="@+id/feedback_soft_sound"
-                        style="@style/Widget.KeyWords.SegmentItem"
-                        android:layout_width="0dp"
-                        android:layout_height="48dp"
-                        android:layout_marginStart="4dp"
-                        android:layout_weight="1"
-                        android:text="@string/keyboard_feedback_soft_sound" />
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/feedback_silent"
+                            style="@style/Widget.KeyWords.SegmentItem"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:text="@string/keyboard_feedback_silent" />
 
-                    <androidx.appcompat.widget.AppCompatButton
-                        android:id="@+id/feedback_soft_haptic"
-                        style="@style/Widget.KeyWords.SegmentItem"
-                        android:layout_width="0dp"
-                        android:layout_height="48dp"
-                        android:layout_marginStart="4dp"
-                        android:layout_weight="1"
-                        android:text="@string/keyboard_feedback_soft_haptic" />
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/feedback_soft_sound"
+                            style="@style/Widget.KeyWords.SegmentItem"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginStart="4dp"
+                            android:layout_weight="1"
+                            android:text="@string/keyboard_feedback_soft_sound" />
+                    </LinearLayout>
 
-                    <androidx.appcompat.widget.AppCompatButton
-                        android:id="@+id/feedback_sound_haptic"
-                        style="@style/Widget.KeyWords.SegmentItem"
-                        android:layout_width="0dp"
-                        android:layout_height="48dp"
-                        android:layout_marginStart="4dp"
-                        android:layout_weight="1"
-                        android:maxLines="1"
-                        android:text="@string/keyboard_feedback_sound_haptic" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/feedback_soft_haptic"
+                            style="@style/Widget.KeyWords.SegmentItem"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:text="@string/keyboard_feedback_soft_haptic" />
+
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/feedback_sound_haptic"
+                            style="@style/Widget.KeyWords.SegmentItem"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginStart="4dp"
+                            android:layout_weight="1"
+                            android:maxLines="1"
+                            android:text="@string/keyboard_feedback_sound_haptic" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 
