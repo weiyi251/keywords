@@ -26,6 +26,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <color name="keywords_card_stroke">#5A554C</color>
     <color name="keywords_swatch_stroke">#8A8378</color>
     <color name="keywords_segment_surface">#302D28</color>
+    <!-- 选中胶囊必须比轨道亮；#636366 vs #302D28 = 2.29:1，选中文字 #F4ECE2 压在上面 = 5.1:1 -->
+    <color name="keywords_segment_selected">#636366</color>
     <color name="keywords_selection_surface">#354D41</color>
     <color name="keywords_segment_border">#4A504C</color>
     <color name="keywords_switch_off">#686D69</color>

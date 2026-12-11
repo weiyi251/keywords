@@ -45,6 +45,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
     -->
     <color name="keywords_swatch_stroke">#A0A0A8</color>
     <color name="keywords_segment_surface">#F2F2F4</color>
+    <!--
+      分段控件选中胶囊（2026-12-11 HIG 审计）。
+      浅色下选中是白色胶囊；深色下不能复用 keywords_surface——它比轨道 #302D28 更暗，
+      未选中项反而「浮起」、选中项像被按下去（设计稿像素采样：选中 #292723 / 轨道 #302D28）。
+      深色改用 Apple 分段控件的选中灰 #636366，保证选中项比轨道更亮，且与选中文字 >= 4.5:1。
+    -->
+    <color name="keywords_segment_selected">#FFFFFF</color>
     <color name="keywords_selection_surface">#E8E8ED</color>
     <color name="keywords_segment_border">#E5E5EA</color>
     <color name="keywords_switch_off">#D1D1D6</color>
