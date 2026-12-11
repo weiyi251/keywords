@@ -350,6 +350,10 @@ class AllSettingsFragment : PaddingPreferenceFragment() {
             @DrawableRes icon: Int,
             route: NavigationRoute,
         ): Preference = Preference(ctx).apply {
+            // 2026-12-12：设置首页 6 行的摘要是整句描述，必须用专门的入口卡布局
+            // （标题在上、描述在下、统一高度）。用默认的单行偏好布局会把标题挤成竖排、
+            // 各卡高度不一。条目详情见 res/layout/keywords_preference_entry.xml。
+            layoutResource = R.layout.keywords_preference_entry
             setup(ctx.getString(title), ctx.getString(summary), icon) {
                 findNavController().navigateWithAnim(route)
             }

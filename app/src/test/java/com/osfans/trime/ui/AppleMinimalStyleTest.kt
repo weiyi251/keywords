@@ -62,4 +62,16 @@ class AppleMinimalStyleTest :
             (COLORS_LIGHT.readText().contains("""<color name="keywords_card_stroke">#C7C7CC</color>""")) shouldBe true
             (COLORS_NIGHT.readText().contains("""<color name="keywords_card_stroke">#5A554C</color>""")) shouldBe true
         }
+
+        "设置首页入口卡高度统一，长描述不把标题挤成竖排" {
+            // 2026-12-12：首页 6 行摘要是整句，用单行偏好布局会把标题压成窄列竖排、
+            // 各卡参差。必须用专门的入口卡布局（标题上、描述下、统一最小高度）。
+            val entry = File("src/main/res/layout/keywords_preference_entry.xml").readText()
+            entry shouldContain """android:minHeight="72dp""""
+            entry shouldContain """android:orientation="vertical""""
+            // 标题与描述各限一行，长文本省略，不撑破卡片。
+            (Regex("""android:maxLines="1"""").findAll(entry).count() >= 2) shouldBe true
+            val mainFragment = File("src/main/java/com/osfans/trime/ui/main/MainFragment.kt").readText()
+            mainFragment shouldContain "layoutResource = R.layout.keywords_preference_entry"
+        }
     })
