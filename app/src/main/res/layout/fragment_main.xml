@@ -457,63 +457,60 @@
                     android:textAppearance="@style/TextAppearance.KeyWords.SettingTitle" />
 
                 <!-- 4 档反馈排成 2×2：一行 4 段时「声音+触感」在 14sp 下已贴边，
-                     系统字号调大后会挤成两行或截断。HIG 要求大字号时减少横向列数。 -->
-                <LinearLayout
+                     系统字号调大后会挤成两行或截断。HIG 要求大字号时减少横向列数。
+                     GridLayout + columnWeight 让四格等宽，layout_gravity=fill 让同排
+                     两项在文字换行时仍等高；2.0× 下「Sound and haptic」可折成两行。 -->
+                <GridLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/keywords_segment_track"
-                    android:orientation="vertical"
-                    android:padding="2dp">
+                    android:columnCount="2">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/feedback_silent"
+                        style="@style/Widget.KeyWords.SegmentItem"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal">
+                        android:layout_columnWeight="1"
+                        android:layout_gravity="fill"
+                        android:layout_margin="2dp"
+                        android:maxLines="2"
+                        android:text="@string/keyboard_feedback_silent" />
 
-                        <androidx.appcompat.widget.AppCompatButton
-                            android:id="@+id/feedback_silent"
-                            style="@style/Widget.KeyWords.SegmentItem"
-                            android:layout_width="0dp"
-                            android:layout_height="48dp"
-                            android:layout_weight="1"
-                            android:text="@string/keyboard_feedback_silent" />
-
-                        <androidx.appcompat.widget.AppCompatButton
-                            android:id="@+id/feedback_soft_sound"
-                            style="@style/Widget.KeyWords.SegmentItem"
-                            android:layout_width="0dp"
-                            android:layout_height="48dp"
-                            android:layout_marginStart="4dp"
-                            android:layout_weight="1"
-                            android:text="@string/keyboard_feedback_soft_sound" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/feedback_soft_sound"
+                        style="@style/Widget.KeyWords.SegmentItem"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:orientation="horizontal">
+                        android:layout_columnWeight="1"
+                        android:layout_gravity="fill"
+                        android:layout_margin="2dp"
+                        android:maxLines="2"
+                        android:text="@string/keyboard_feedback_soft_sound" />
 
-                        <androidx.appcompat.widget.AppCompatButton
-                            android:id="@+id/feedback_soft_haptic"
-                            style="@style/Widget.KeyWords.SegmentItem"
-                            android:layout_width="0dp"
-                            android:layout_height="48dp"
-                            android:layout_weight="1"
-                            android:text="@string/keyboard_feedback_soft_haptic" />
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/feedback_soft_haptic"
+                        style="@style/Widget.KeyWords.SegmentItem"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_columnWeight="1"
+                        android:layout_gravity="fill"
+                        android:layout_margin="2dp"
+                        android:maxLines="2"
+                        android:text="@string/keyboard_feedback_soft_haptic" />
 
-                        <androidx.appcompat.widget.AppCompatButton
-                            android:id="@+id/feedback_sound_haptic"
-                            style="@style/Widget.KeyWords.SegmentItem"
-                            android:layout_width="0dp"
-                            android:layout_height="48dp"
-                            android:layout_marginStart="4dp"
-                            android:layout_weight="1"
-                            android:maxLines="1"
-                            android:text="@string/keyboard_feedback_sound_haptic" />
-                    </LinearLayout>
-                </LinearLayout>
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/feedback_sound_haptic"
+                        style="@style/Widget.KeyWords.SegmentItem"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_columnWeight="1"
+                        android:layout_gravity="fill"
+                        android:layout_margin="2dp"
+                        android:maxLines="2"
+                        android:text="@string/keyboard_feedback_sound_haptic" />
+                </GridLayout>
             </LinearLayout>
 
             <!-- 这行与分隔线同生同灭：预设不是「自定义」时整行收起，

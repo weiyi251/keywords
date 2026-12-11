@@ -101,16 +101,21 @@ class MainPageStyleTest :
             layout.countOf(PLAIN_BUTTON) shouldBeExactly 2
         }
 
-        "按键反馈四档排成 2×2，避免大字号下挤成一行" {
+        "按键反馈四档排成 2×2，大字号下可换行且同排等高" {
             // 4 档反馈一行 4 段时，最长的「声音+触感」在 14sp 已贴边；
-            // 2×2 给每段近一倍宽度，系统字号放大后仍能保持单行（HIG：大字号减少横向列数）。
+            // 2×2 给每段近一倍宽度。2.0× 下英文仍会超宽，所以用 GridLayout
+            // 让每格等宽、同排 fill 等高，并允许两行而不是继续截断。
             val feedback =
                 layout
                     .substringAfter("""android:text="@string/keyboard_feedback_preset"""")
                     .substringBefore("""<!-- 这行与分隔线同生同灭""")
             feedback.countOf(ITEM) shouldBeExactly 4
-            feedback.countOf("""android:orientation="horizontal"""") shouldBeExactly 2
-            feedback.countOf("""android:layout_marginTop="4dp"""") shouldBeExactly 1
+            feedback.countOf("<GridLayout") shouldBeExactly 1
+            feedback.countOf("""android:columnCount="2"""") shouldBeExactly 1
+            feedback.countOf("""android:layout_columnWeight="1"""") shouldBeExactly 4
+            feedback.countOf("""android:layout_gravity="fill"""") shouldBeExactly 4
+            feedback.countOf("""android:maxLines="2"""") shouldBeExactly 4
+            feedback shouldNotContain """android:maxLines="1""""
         }
 
         "行高统一 56dp，说明文字一律 13sp 次要色" {
