@@ -118,6 +118,17 @@ class ThemePageStructureTest :
             keyboard shouldNotContain "\"default\" to"
         }
 
+        "长摘要行用两行入口卡，标题不会被摘要挤成省略号" {
+            // 2026-12-12：全局偏好行改单行「标题左 + 值右」后，「立体」与「自定义主题」
+            // 的摘要是整句，wrap_content 的摘要把标题压成 0dp，截图里只剩一个省略号。
+            // 这两行必须走两行入口卡（标题在上、描述在下）。
+            val source = THEME_SOURCE.readText()
+            source.substringAfter("keycapRow =").substringBefore("}.also") shouldContain
+                "R.layout.keywords_preference_entry"
+            source.substringAfter("customRow =").substringBefore("}.also") shouldContain
+                "R.layout.keywords_preference_entry"
+        }
+
         "滑块是页内滑杆，点了不弹窗" {
             val source = CUSTOM_SOURCE.readText()
             // androidx 的 SeekBarPreference 布局不走 preferenceStyle：一卡一组里缩进对不上、

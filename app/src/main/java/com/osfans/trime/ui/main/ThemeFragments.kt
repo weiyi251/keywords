@@ -91,6 +91,9 @@ class ThemeHubFragment : PaddingPreferenceFragment() {
                 val keyboard = prefs.keyboard
                 keycapRow =
                     SwitchPreferenceCompat(ctx).apply {
+                        // 2026-12-12：摘要是整句（「立体键帽与按压反馈…」），用单行偏好布局
+                        // 会把它放到标题右侧，标题被挤成省略号。改成两行入口卡（标题上、描述下）。
+                        layoutResource = R.layout.keywords_preference_entry
                         setTitle(R.string.keycap_style_raised)
                         setSummary(if (builtIn) R.string.product_raised_summary else R.string.keycap_style_theme_hint)
                         isIconSpaceReserved = false
@@ -116,6 +119,8 @@ class ThemeHubFragment : PaddingPreferenceFragment() {
                 customRow =
                     Preference(ctx).apply {
                         key = CustomAppearance.FROST_SCHEME_ID
+                        // 平均摘要是「背景图片、毛玻璃与按键颜色」，同样不适合单行右对齐。
+                        layoutResource = R.layout.keywords_preference_entry
                         setup(
                             ctx.getString(R.string.custom_appearance_title),
                             ctx.getString(R.string.custom_appearance_frost_summary),
