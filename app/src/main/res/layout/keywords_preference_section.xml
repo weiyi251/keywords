@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  卡内小节标题（2026-11-15 加）：一条分隔线 + 小字标签。
+
+  为什么需要它：主题页只允许两条组标题（「界面主题」「键盘主题」），但自定义主题那 20 行
+  参数平铺下来读不出层级。于是用这个**卡内**小节标题分层（背景图／毛玻璃／玻璃材质／按键）。
+
+  与卡外的组标题（PreferenceCategory）刻意不同，别把两者做成一样：
+  · 组标题在卡外、13sp 加粗、无分隔线 —— 它标记的是「一组设置」；
+  · 这个小节标题在卡内、12sp 常规、上面带一条分隔线 —— 它标记的是「这一卡里的一段」。
+  如果做成一样大，用户会以为自己看到了第三条组标题，与「只要两个组标题」的要求相悖。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:background="@color/keywords_divider" />
+
+    <TextView
+        android:id="@android:id/title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="16dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="6dp"
+        android:textColor="@color/keywords_cocoa_secondary"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.04" />
+</LinearLayout>

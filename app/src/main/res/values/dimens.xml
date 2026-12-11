@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+SPDX-FileCopyrightText: 2026 KeyWords IME contributors
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+<resources>
+    <!--
+      偏好页「一卡一组」的度量（2026-11-15）。
+
+      组内各行上下间距为 0（看起来像一张连续的白卡），组与组之间留 14dp；
+      行的左右 16dp 外边距由列表自身的 padding 提供，不在这里重复。
+    -->
+    <!--
+      卡片组间距（2026-11-15）。
+
+      14dp → 10dp：用户反馈「设置首页卡片间的间距有点太大」。
+      真正的病灶是**叠加**——首页每行都独立成卡，上下 margin 各 14dp 叠成 28dp；
+      修掉叠加之后单值也从 14 收到 10，让一屏能多看到一行入口。
+    -->
+    <dimen name="keywords_preference_row_gap">10dp</dimen>
+    <dimen name="keywords_preference_card_radius">20dp</dimen>
+    <!-- 卡片描边：与 drawable/keywords_preference_card.xml 的 stroke 保持一致 -->
+    <dimen name="keywords_preference_card_stroke">1dp</dimen>
+    <!-- 行到屏幕边缘的留白；偏好列表自身没有左右 padding，靠这里撑 -->
+    <dimen name="keywords_preference_row_side_margin">16dp</dimen>
+    <!-- 分隔线两端缩进，与卡内文字左边界对齐 -->
+    <dimen name="keywords_preference_row_divider_inset">16dp</dimen>
+</resources>

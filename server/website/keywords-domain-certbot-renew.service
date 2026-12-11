@@ -1,0 +1,8 @@
+[Unit]
+Description=Renew KeyWords domain TLS certificate
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/keywords-certbot/bin/certbot renew --quiet --cert-name keywords-domain --deploy-hook /usr/local/sbin/keywords-reload-tls

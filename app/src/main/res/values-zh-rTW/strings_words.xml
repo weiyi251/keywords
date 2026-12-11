@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="words_detail">檢視釋義</string>
+    <string name="words_source_offline">釋義來源：離線詞庫</string>
+    <string name="words_source_cloud">雲端翻譯 · 請確認這個義項適合你</string>
+    <string name="words_no_meaning">暫時沒有可靠釋義</string>
+    <string name="words_no_meaning_hint">這筆輸入仍會保留在歷史紀錄中；有可靠的英文釋義後，才能加入學習。</string>
+    <string name="words_new">新加入</string>
+    <string name="words_due">今天待複習</string>
+    <string name="words_next_review">下次複習：%1$s</string>
+    <string name="words_familiar">較熟悉 · 下次複習：%1$s</string>
+    <string name="words_empty_learning_hint">開啟最近遇見或收藏的單字，檢視釋義後選擇「加入學習」。</string>
+    <string name="words_review_empty">現在沒有待複習的單字</string>
+    <string name="words_back">返回我的單字</string>
+    <string name="words_error">暫時無法儲存，請重試。</string>
+    <string name="words_unavailable">本機單詞本暫時無法使用，請關閉並重新開啟應用程式後重試。</string>
+    <string name="words_confirm_save">收藏這個義項？</string>
+    <string name="words_correct_case">修正英文大小寫</string>
+    <string name="words_correct_case_hint">只調整字母大小寫，保留目前的義項和複習進度。</string>
+    <string name="words_resume">繼續複習 · 剩餘 %1$d 字</string>
+    <string name="words_review_count">複習 %1$d 個單字</string>
+</resources>

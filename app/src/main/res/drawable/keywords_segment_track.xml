@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 分段控件的轨道底：整条浅灰圆角槽，白色胶囊（keywords_segment_item_background）浮在上面。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/keywords_segment_surface" />
+    <corners android:radius="12dp" />
+</shape>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+SPDX-FileCopyrightText: 2024 Rime community
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+<!--
+  暗色主题（2026-11-15 修）。
+
+  与亮色**只应有颜色差别**。此前本文件重写了一份残缺的应用主题：
+  漏掉全部五条偏好控件样式映射，于是暗色下所有偏好行回落到 androidx 默认布局，
+  行高、内边距、图标底座全变——用户看到的就是「间距和位置都不一样」。
+
+  修法：全部继承 values/themes.xml 的 Base，这里**一项样式都不重写**。
+  颜色已经由 values-night/colors.xml 提供深色值，本文件无需再说一次。
+  唯一必须留在本文件的，是对话框的父主题 —— 它决定对话框是浅底还是深底，
+  这个取向没办法用颜色资源表达。
+-->
+
+<resources>
+    <style name="Theme.TrimeAppTheme" parent="Theme.TrimeAppTheme.Base" />
+
+    <!-- 深色对话框：parent 换掉，颜色仍走 @color/ 引用（暗色目录里已是深色值） -->
+    <style name="Theme.DialogTheme" parent="@android:style/Theme.DeviceDefault.Dialog">
+        <item name="android:colorAccent">@color/keywords_product_accent</item>
+        <item name="android:colorBackground">@color/keywords_surface</item>
+        <item name="android:textColorPrimary">@color/keywords_cocoa</item>
+        <item name="android:textColorSecondary">@color/keywords_cocoa_secondary</item>
+    </style>
+</resources>

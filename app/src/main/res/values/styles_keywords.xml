@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ SPDX-FileCopyrightText: 2026 KeyWords IME contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
+<resources>
+    <style name="Widget.KeyWords.HeaderButton" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/keywords_header_button_background</item>
+        <item name="android:minWidth">112dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingLeft">20dp</item>
+        <item name="android:paddingRight">20dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/keywords_on_honey</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.KeyWords.SegmentButton" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/keywords_segment_background</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingLeft">4dp</item>
+        <item name="android:paddingRight">4dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/keywords_segment_text</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- 灰色轨道里的分段项：跟 SegmentButton 同款字号与颜色，只换背景。 -->
+    <style name="Widget.KeyWords.SegmentItem" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/keywords_segment_item_background</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingLeft">4dp</item>
+        <item name="android:paddingRight">4dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/keywords_segment_text</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="Widget.KeyWords.SetupPrimaryButton" parent="Widget.KeyWords.HeaderButton">
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:textSize">17sp</item>
+    </style>
+
+    <!--
+      设置页三级字号（2026-10-13 统一，改前先读 SettingsHierarchyTest）：
+      · GroupTitle   分组标题 —— 13sp / bold / 次要色，压在条目行上方，是一条「标签」不是一行内容；
+      · SettingTitle 条目名称 —— 16sp / normal / 主色，用户真正要读的那一行；
+      · 说明与字段标签 —— 13sp / normal / 次要色（仍散在布局里，改动前注意 MainPageStyleTest 数了它的次数）。
+      分组标题故意比条目名「更小、更重、更淡」：相邻两层在字号、字重、颜色三处都不同，
+      这正是用户反馈的「翻译与发音页标题和设置名一样大，分不清」的修法。
+    -->
+    <style name="TextAppearance.KeyWords.GroupTitle" parent="TextAppearance.AppCompat.Body1">
+        <item name="android:textColor">@color/keywords_cocoa_secondary</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.06</item>
+    </style>
+
+    <!-- 页面级标题（空态标题、整页大标题）。它不是分组标题，别拿它当卡片小标题用。 -->
+    <style name="TextAppearance.KeyWords.SectionTitle" parent="TextAppearance.AppCompat.Body1">
+        <item name="android:textColor">@color/keywords_cocoa</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.KeyWords.SettingTitle" parent="TextAppearance.AppCompat.Body1">
+        <item name="android:textColor">@color/keywords_cocoa</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="TextAppearance.KeyWords.SetupTitle" parent="TextAppearance.AppCompat.Headline">
+        <item name="android:textColor">@color/keywords_cocoa</item>
+        <item name="android:textSize">26sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>

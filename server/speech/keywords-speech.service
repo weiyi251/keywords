@@ -1,0 +1,21 @@
+[Unit]
+Description=KeyWords private speech gateway
+After=network-online.target
+
+[Service]
+User=keywords-speech
+Group=keywords-speech
+WorkingDirectory=/opt/keywords-speech/current
+EnvironmentFile=/etc/keywords-speech/service.env
+ExecStart=/opt/keywords-speech/venv/bin/uvicorn app:application --factory --host 127.0.0.1 --port 18761 --no-access-log --no-proxy-headers
+Restart=on-failure
+UMask=0077
+StateDirectory=keywords-speech
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/keywords-speech
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+{
+    "uniqueId": "hanzilookupjs/hanzilookupjs",
+    "artifactVersion": "2026-10-25",
+    "description": "Handwriting character matching algorithm (Kotlin port of matcher and stroke analyzer) for the handwriting keyboard's second engine.",
+    "name": "HanziLookupJS",
+    "website": "https://github.com/gugray/HanziLookupJS",
+    "tag": "library",
+    "licenses": [
+        "GPL-3.0-or-later"
+    ]
+}

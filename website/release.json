@@ -1,0 +1,31 @@
+{
+  "version": "3.3.27",
+  "versionCode": 20261012,
+  "date": "2026-09-15",
+  "applicationId": "com.osfans.trime.debug",
+  "variant": "debug",
+  "abi": "arm64-v8a",
+  "minSdk": 21,
+  "recommendedAndroid": "Android 11+",
+  "filename": "keywords-3.3.27-20261012-arm64-v8a-cloud-preview.apk",
+  "bytes": 57381309,
+  "sha256": "eb214dd56ff8ec3bae00bda1035d8c76a9e328d15b3c04ac8e97714987e12ea9",
+  "signerSha256": "62b4a4c620df03d8bd6c65e21a8cfa5cd11265465e25070dc53006b31de5a101",
+  "distribution": "friends-cloud-preview",
+  "cloudPreviewExpiresOn": "2026-09-30",
+  "publicDistributionRiskAccepted": true,
+  "internalCloudEnabled": true,
+  "baseCommit": "1ab7d6eab245667e66c577c6d2857066ba9bf24a",
+  "uncommittedChanges": true,
+  "speechCloudEnabled": true,
+  "speechAvailable": false,
+  "notes": [
+    "优化连续快打与长句删除，减少输入积压；保留原有候选和纠错能力",
+    "修复数字输入框切到密码框后意外进入中文模式的问题",
+    "包含词本、句子本、每日学习、打卡与学习统计；复习更专注，词条详情操作位置固定",
+    "沿用固定签名；使用当前公开签名的版本可覆盖升级，旧签名用户请先备份，不要直接卸载",
+    "经维护者明确确认的云内测分发；选择混合模式并授权，本地优先、云端补充，无需填写 API",
+    "内置云翻译截止 2026-09-30；本地输入与学习不受影响",
+    "包中保留既有内测语音配置，但腾讯云联网发音暂未开放，不作为本次可用功能"
+  ]
+}

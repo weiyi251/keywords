@@ -1,0 +1,602 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ SPDX-FileCopyrightText: 2026 KeyWords IME contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
+<!--
+  输入设置页：一卡一组（2026-11-15 重组，此前是一行一卡共 10 张）。
+
+  为什么改：一卡一行时卡片不再承担「分组」语义，只剩视觉噪音——10 个 20dp 圆角矩形
+  垂直排下来，每一行都被自己的边框切割，视线无法靠留白归组。改成「组标题 + 组内多行」
+  后，卡片重新表示「这些项属于同一类」，组间靠 20dp 留白与标题断开。
+
+  结构约束（改前先读）：
+  · id 是全约束。MainFragment 用 ViewBinding 绑了本页全部控件，
+    另有 ergonomics_options 做「非默认主题时整组调暗」的门控容器，别把 id 挪错层。
+  · 组内分隔线用 1dp View，两端 inset 16dp 与行文字对齐；分隔线不挂在行上，
+    以免行被 GONE 时留下一条孤线。
+  · 引擎状态卡没有组标题：它是部署失败时的临时告警，不是一组设置项。
+-->
+
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/keywords_page_background"
+    android:clipToPadding="false"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="32dp">
+
+        <!-- 部署失败时的告警卡：整卡由代码控制显隐，不参与分组 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/keywords_preference_card"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="14dp">
+
+            <LinearLayout
+                android:id="@+id/engine_status_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/engine_status_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.KeyWords.SettingTitle"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/engine_status_summary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/keywords_cocoa_secondary"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/repair_engine_button"
+                        style="@style/Widget.KeyWords.SegmentButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:text="@string/rime_runtime_repair" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/copy_diagnostics_button"
+                        style="@style/Widget.KeyWords.SegmentButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="8dp"
+                        android:text="@string/rime_runtime_copy_diagnostics" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ==================== 组一：输入与纠错 ==================== -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="8dp"
+            android:text="@string/input_settings_group_input"
+            android:textAppearance="@style/TextAppearance.KeyWords.GroupTitle" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/keywords_preference_card"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="10dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/pinyin_smart_correction"
+                        android:textAppearance="@style/TextAppearance.KeyWords.SettingTitle" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="@string/pinyin_smart_correction_summary"
+                        android:textColor="@color/keywords_cocoa_secondary"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/smart_correction_switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:gravity="center"
+                    android:minWidth="48dp"
+                    android:showText="false"
+                    app:thumbTint="@color/keywords_switch_thumb"
+                    app:trackTint="@color/keywords_switch_track" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:background="@color/keywords_divider" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="10dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/learning_history_enabled"
+                        android:textAppearance="@style/TextAppearance.KeyWords.SettingTitle" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="@string/learning_history_enabled_summary"
+                        android:textColor="@color/keywords_cocoa_secondary"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/learning_history_switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:gravity="center"
+                    android:minWidth="48dp"
+                    android:showText="false"
+                    app:thumbTint="@color/keywords_switch_thumb"
+                    app:trackTint="@color/keywords_switch_track" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ==================== 组二、组三：受主题门控 ====================
+             ergonomics_options 这层透明容器是「非默认主题时整组调暗」的作用域，
+             组标题也放进来一起调暗。它的两个子卡是两组，不是一张卡，
+             所以中间插得下两个组标题。 -->
+        <LinearLayout
+            android:id="@+id/ergonomics_options"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/input_settings_group_keyboard"
+                android:textAppearance="@style/TextAppearance.KeyWords.GroupTitle" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/keywords_preference_card"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="16dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="14dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/keyboard_height_mode"
+                        android:textAppearance="@style/TextAppearance.KeyWords.SettingTitle" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/keywords_segment_track"
+                        android:orientation="horizontal"
+                        android:padding="2dp">
+
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/height_compact"
+                            style="@style/Widget.KeyWords.SegmentItem"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:text="@string/keyboard_height_compact" />
+
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/height_standard"
+                            style="@style/Widget.KeyWords.SegmentItem"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginStart="4dp"
+                            android:layout_weight="1"
+                            android:text="@string/keyboard_height_standard" />
+
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/height_roomy"
+                            style="@style/Widget.KeyWords.SegmentItem"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginStart="4dp"
+                            android:layout_weight="1"
+                            android:text="@string/keyboard_height_roomy" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp"
+                    android:background="@color/keywords_divider" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="16dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="14dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/one_hand_mode"
+                        android:textAppearance="@style/TextAppearance.KeyWords.SettingTitle" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/keywords_segment_track"
+                        android:orientation="horizontal"
+                        android:padding="2dp">
+
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/one_hand_off"
+                            style="@style/Widget.KeyWords.SegmentItem"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:text="@string/one_hand_mode_off" />
+
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/one_hand_left"
+                            style="@style/Widget.KeyWords.SegmentItem"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginStart="4dp"
+                            android:layout_weight="1"
+                            android:text="@string/one_hand_mode_left" />
+
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/one_hand_right"
+                            style="@style/Widget.KeyWords.SegmentItem"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginStart="4dp"
+                            android:layout_weight="1"
+                            android:text="@string/one_hand_mode_right" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/input_settings_group_gestures"
+                android:textAppearance="@style/TextAppearance.KeyWords.GroupTitle" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/keywords_preference_card"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="56dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="10dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/spacebar_slide_cursor"
+                        android:textAppearance="@style/TextAppearance.KeyWords.SettingTitle" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/spacebar_slide_cursor_switch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:gravity="center"
+                        android:minWidth="48dp"
+                        android:showText="false"
+                        app:thumbTint="@color/keywords_switch_thumb"
+                        app:trackTint="@color/keywords_switch_track" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp"
+                    android:background="@color/keywords_divider" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="56dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="10dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/backspace_slide_delete"
+                        android:textAppearance="@style/TextAppearance.KeyWords.SettingTitle" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/backspace_slide_delete_switch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:gravity="center"
+                        android:minWidth="48dp"
+                        android:showText="false"
+                        app:thumbTint="@color/keywords_switch_thumb"
+                        app:trackTint="@color/keywords_switch_track" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ==================== 组四：按键反馈 ==================== -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="8dp"
+            android:text="@string/input_settings_group_feedback"
+            android:textAppearance="@style/TextAppearance.KeyWords.GroupTitle" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/keywords_preference_card"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="14dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/keyboard_feedback_preset"
+                    android:textAppearance="@style/TextAppearance.KeyWords.SettingTitle" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/keywords_segment_track"
+                    android:orientation="horizontal"
+                    android:padding="2dp">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/feedback_silent"
+                        style="@style/Widget.KeyWords.SegmentItem"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:text="@string/keyboard_feedback_silent" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/feedback_soft_sound"
+                        style="@style/Widget.KeyWords.SegmentItem"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:text="@string/keyboard_feedback_soft_sound" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/feedback_soft_haptic"
+                        style="@style/Widget.KeyWords.SegmentItem"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:text="@string/keyboard_feedback_soft_haptic" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/feedback_sound_haptic"
+                        style="@style/Widget.KeyWords.SegmentItem"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:maxLines="1"
+                        android:text="@string/keyboard_feedback_sound_haptic" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 这行与分隔线同生同灭：预设不是「自定义」时整行收起，
+                 分隔线若留着会在卡底露出一条孤线，所以两者一起隐藏。 -->
+            <View
+                android:id="@+id/custom_feedback_divider"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:background="@color/keywords_divider"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/custom_feedback_action"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="@string/quick_settings_adjust_custom_feedback"
+                android:textColor="@color/keywords_brand_header_pressed"
+                android:textSize="15sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- ==================== 组五：手写（2026-11-16） ====================
+             原来「手写设置」是软件首页的一个二级入口，用户要求挪进输入设置页、
+             单独占一组。组内只有一行入口：手写设置自己是一整页（画板高度/全屏/
+             自动上屏/模型下载），平铺进来会和本页的手搭控件重复，入口最清楚。 -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="8dp"
+            android:text="@string/handwriting_model_settings"
+            android:textAppearance="@style/TextAppearance.KeyWords.GroupTitle" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/keywords_preference_card"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/handwriting_settings_action"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="10dp">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_baseline_gesture_24"
+                    app:tint="@color/keywords_cocoa_secondary" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/handwriting_model_settings"
+                        android:textAppearance="@style/TextAppearance.KeyWords.SettingTitle" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="@string/handwriting_model_settings_summary"
+                        android:textColor="@color/keywords_cocoa_secondary"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:alpha="0.5"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_baseline_arrow_right_24"
+                    app:tint="@color/keywords_cocoa_secondary" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

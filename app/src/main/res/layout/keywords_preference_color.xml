@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  颜色行（2026-11-15 加）：从属于「自定义主题」的一行，右侧带一个当前颜色的色块。
+
+  为什么单独一个布局而不是复用 keywords_preference_nested：
+  那个布局的右列只有一个文字位（@+id/nested_value），色块塞不进去。
+  之前「面板色调」「强调色」两行在页面上是**空白**的——看不见任何颜色，
+  用户没法知道现在是什么色，只能点开弹窗去看。色块把当前值直接摆在行上。
+
+  缩进与竖线沿用 nested 那套数字（paddingStart 42 + 线 2 + 间隔 12 = 文字起点 72dp），
+  与父行「自定义主题」标题对齐，两处必须同步改。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="52dp"
+    android:orientation="horizontal"
+    android:paddingStart="42dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="8dp">
+
+    <View
+        android:layout_width="2dp"
+        android:layout_height="match_parent"
+        android:layout_marginTop="-8dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="-8dp"
+        android:background="@color/keywords_divider" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@android:id/title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/keywords_cocoa"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@android:id/summary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/keywords_cocoa_secondary"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <!--
+      当前色块：20dp 圆角小方块 + 卡片描边。
+      描边不能省——用户可能选了一个和卡片底色几乎同色的值，没有边框就看不见这块。
+    -->
+    <View
+        android:id="@+id/color_swatch"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_marginStart="12dp"
+        android:background="@drawable/keywords_color_swatch" />
+
+    <FrameLayout
+        android:id="@android:id/widget_frame"
+        android:layout_width="0dp"
+        android:layout_height="0dp" />
+</LinearLayout>

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>键词 KeyWords · UI 重构方向 v2</title>
+<style>
+  :root {
+    --bg: #e9e9ee;
+    --ink: #1d1d1f;
+    --ink-2: #6e6e73;
+    --ink-3: #aeaeb2;
+    --card: #ffffff;
+    --page: #f5f5f7;
+    --hair: rgba(0,0,0,.08);
+    --r-lg: 22px;
+    --r-md: 16px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  body {
+    background: var(--bg);
+    font-family: -apple-system, "SF Pro Text", "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    padding: 48px 32px 80px;
+  }
+  h1 { font-size: 28px; letter-spacing: -0.5px; margin-bottom: 6px; }
+  .sub { color: var(--ink-2); font-size: 14px; margin-bottom: 40px; line-height: 1.6; }
+  .row { display: flex; gap: 36px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 48px; }
+  .col { display: flex; flex-direction: column; gap: 10px; }
+  .cap { font-size: 12px; color: var(--ink-2); text-align: center; letter-spacing: .3px; }
+
+  /* ── 手机框 ── */
+  .phone {
+    width: 300px; height: 640px; border-radius: 44px;
+    background: var(--page);
+    box-shadow: 0 0 0 10px #111, 0 24px 60px rgba(0,0,0,.28);
+    overflow: hidden; position: relative; flex-shrink: 0;
+  }
+  .phone.dark { background: #000; }
+  .statusbar {
+    height: 44px; display: flex; align-items: flex-end; justify-content: space-between;
+    padding: 0 24px 6px; font-size: 12.5px; font-weight: 600;
+  }
+  .dark .statusbar { color: #f5f5f7; }
+  .screen { height: calc(100% - 44px); overflow: hidden; position: relative; }
+
+  /* ── 通用组件 ── */
+  .largetitle { font-size: 30px; font-weight: 800; letter-spacing: -0.6px; padding: 8px 20px 4px; }
+  .dark .largetitle { color: #f5f5f7; }
+  .section { padding: 0 16px; margin-top: 18px; }
+  .section-h { font-size: 12px; color: var(--ink-3); padding: 0 6px 6px; letter-spacing: .4px; }
+  .group { background: var(--card); border-radius: var(--r-md); overflow: hidden; }
+  .dark .group { background: #1c1c1e; }
+  .row-item {
+    display: flex; align-items: center; gap: 12px; padding: 13px 16px;
+    position: relative; font-size: 15.5px; cursor: pointer;
+  }
+  .dark .row-item { color: #f5f5f7; }
+  .row-item + .row-item::before {
+    content: ""; position: absolute; top: 0; left: 48px; right: 0; height: 1px; background: var(--hair);
+  }
+  .dark .row-item + .row-item::before { background: rgba(255,255,255,.09); }
+  .icon {
+    width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+  }
+  .row-item .grow { flex: 1; }
+  .row-item .val { color: var(--ink-3); font-size: 14px; }
+  .chev { color: var(--ink-3); font-size: 15px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); margin-left: 6px; }
+
+  /* ── 主页 ── */
+  .hero {
+    margin: 10px 16px 0; border-radius: var(--r-lg); background: var(--ink); color: #fff;
+    padding: 22px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .dark .hero { background: #1c1c1e; }
+  .hero .slogan { font-size: 19px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.4; }
+  .hero .slogan small { display: block; font-size: 12px; font-weight: 500; color: rgba(255,255,255,.55); margin-top: 6px; letter-spacing: 0; }
+  .hero .cta {
+    margin-top: 16px; display: inline-block; background: #fff; color: var(--ink);
+    font-size: 13px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+  }
+  .hero .mark { font-size: 44px; font-weight: 800; color: #d9c28a; line-height: 1; text-align: center; }
+  .hero .mark small { display: block; font-size: 9px; letter-spacing: 3px; color: rgba(217,194,138,.5); margin-top: 4px; }
+  .duo { display: flex; gap: 10px; margin-top: 10px; padding: 0 16px; }
+  .duo .cell {
+    flex: 1; background: var(--card); border-radius: var(--r-md); padding: 15px;
+    display: flex; align-items: center; gap: 11px; font-size: 14.5px; font-weight: 600; cursor: pointer;
+  }
+  .dark .duo .cell { background: #1c1c1e; color: #f5f5f7; }
+  .duo .ic { width: 36px; height: 36px; border-radius: 10px; background: var(--page); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .dark .duo .ic { background: #2c2c2e; }
+
+  /* ── 外观页 ── */
+  .kind {
+    display: flex; align-items: center; gap: 12px; padding: 11px 14px; position: relative; cursor: pointer;
+  }
+  .kind + .kind::before { content: ""; position: absolute; top: 0; left: 62px; right: 0; height: 1px; background: var(--hair); }
+  .dark .kind + .kind::before { background: rgba(255,255,255,.09); }
+  .thumb {
+    width: 64px; height: 42px; border-radius: 8px; flex-shrink: 0;
+    border: 1.5px solid transparent; position: relative; overflow: hidden;
+  }
+  .kind.on .thumb { border-color: var(--ink); }
+  .kind .nm { font-size: 15px; font-weight: 600; }
+  .kind .ds { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+  .kcap { position: absolute; inset: 6px; display: flex; flex-direction: column; gap: 2.5px; }
+  .kcap i { display: block; height: 5px; border-radius: 2px; }
+
+  /* ── 键盘 ── */
+  .kb { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 4px 22px; }
+  .kb.frost { background: rgba(245,245,247,.72); backdrop-filter: blur(14px); }
+  .kb.solid { background: #e8e8ea; }
+  .kb.dark { background: rgba(28,28,30,.78); backdrop-filter: blur(14px); }
+  .kb .cand { height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-size: 15px; }
+  .kb .cand .py { color: var(--ink-3); font-size: 11px; position: absolute; top: 2px; left: 15px; }
+  .kb .cand .en { position: absolute; top: 24px; left: 15px; font-size: 11px; color: var(--ink-3); }
+  .kb .keys { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px 4px; padding: 4px 2px 0; }
+  .kb .k {
+    height: 34px; border-radius: 6px; background: #fff; box-shadow: 0 1px 0 rgba(0,0,0,.25);
+    display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 500;
+  }
+  .kb.dark .k { background: #3a3a3c; color: #fff; box-shadow: 0 1px 0 rgba(0,0,0,.6); }
+  .kb .k.fn { background: #d6d6da; font-size: 12px; }
+  .kb.dark .k.fn { background: #2c2c2e; }
+  .kb .k.space { grid-column: span 5; }
+  .kb .k.enter { background: #1d1d1f; color: #fff; }
+  .kb.dark .k.enter { background: #f5f5f7; color: #111; }
+  .kb .bar { display: flex; justify-content: space-around; padding: 2px 0 6px; color: var(--ink-2); font-size: 15px; }
+  .wall {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(120px 90px at 78% 18%, #d8c49a55, transparent),
+      radial-gradient(160px 120px at 22% 45%, #7a9e9455, transparent),
+      radial-gradient(140px 110px at 60% 75%, #9aa8c455, transparent),
+      linear-gradient(160deg, #e8e2d6, #cfd6d2 55%, #c4cdd8);
+  }
+  .wall.night { background: linear-gradient(160deg, #23262b, #17191d); }
+
+  .tag {
+    position: absolute; top: 10px; right: 12px; font-size: 10px; color: #fff;
+    background: rgba(0,0,0,.5); padding: 3px 8px; border-radius: 99px; backdrop-filter: blur(6px);
+    letter-spacing: .5px; z-index: 5;
+  }
+  .note { font-size: 12.5px; color: var(--ink-2); max-width: 300px; line-height: 1.7; }
+  .note b { color: var(--ink); }
+</style>
+</head>
+<body>
+  <h1>键词 KeyWords · UI 重构方向 v2</h1>
+  <p class="sub">
+    设计语言：iOS 原生质感 —— 大标题、分组内嵌列表、发丝分隔线、黑白灰 + 单一品牌金点缀。<br/>
+    本页为前端定稿用原型，请逐屏过目；确认后我再按此实现到应用里。
+  </p>
+
+  <!-- 第一行：浅色三屏 -->
+  <div class="row">
+    <div class="col">
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="screen">
+          <div class="largetitle">键词</div>
+          <div class="hero">
+            <div>
+              <div class="slogan">中文输入，<br/>英文一起懂<small>边打字，边把单词留下来</small></div>
+              <span class="cta">试用键盘</span>
+            </div>
+            <div class="mark">词<small>WORD</small></div>
+          </div>
+          <div class="duo">
+            <div class="cell"><span class="ic">📖</span>我的单词</div>
+            <div class="cell"><span class="ic">★</span>今日复习</div>
+          </div>
+          <div class="section">
+            <div class="section-h">快捷功能</div>
+            <div class="group">
+              <div class="row-item"><span class="icon" style="background:#f2f2f4">⌨</span><span class="grow">输入设置</span><span class="chev">›</span></div>
+              <div class="row-item"><span class="icon" style="background:#f2f2f4">文</span><span class="grow">翻译与发音</span><span class="chev">›</span></div>
+              <div class="row-item"><span class="icon" style="background:#f2f2f4">⎘</span><span class="grow">常用语</span><span class="chev">›</span></div>
+            </div>
+          </div>
+        </div>
+        <span class="tag">主页 · 浅色</span>
+      </div>
+      <span class="cap">主页：大标题 + 双卡 + 精简入口</span>
+    </div>
+
+    <div class="col">
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="screen">
+          <div class="largetitle" style="font-size:22px; padding-top:14px">设置</div>
+          <div class="section" style="margin-top:8px">
+            <div class="section-h">基础</div>
+            <div class="group">
+              <div class="row-item"><span class="icon" style="background:#e8e8ed">🎨</span><span class="grow">外观</span><span class="val">奶油薄荷</span><span class="chev">›</span></div>
+              <div class="row-item"><span class="icon" style="background:#e8e8ed">⌨</span><span class="grow">输入设置</span><span class="chev">›</span></div>
+              <div class="row-item"><span class="icon" style="background:#e8e8ed">文</span><span class="grow">翻译与发音</span><span class="val">词优先</span><span class="chev">›</span></div>
+              <div class="row-item"><span class="icon" style="background:#e8e8ed">🔊</span><span class="grow">语音朗读</span><span class="chev">›</span></div>
+            </div>
+            <div class="section-h" style="margin-top:16px">数据</div>
+            <div class="group">
+              <div class="row-item"><span class="icon" style="background:#e8e8ed">📖</span><span class="grow">我的单词</span><span class="val">128</span><span class="chev">›</span></div>
+              <div class="row-item"><span class="icon" style="background:#e8e8ed">⎘</span><span class="grow">常用语</span><span class="chev">›</span></div>
+              <div class="row-item"><span class="icon" style="background:#e8e8ed">🗄</span><span class="grow">备份与导出</span><span class="chev">›</span></div>
+            </div>
+            <div class="section-h" style="margin-top:16px">关于</div>
+            <div class="group">
+              <div class="row-item"><span class="icon" style="background:#e8e8ed">⚙</span><span class="grow">全部设置</span><span class="chev">›</span></div>
+            </div>
+          </div>
+        </div>
+        <span class="tag">设置 · 浅色</span>
+      </div>
+      <span class="cap">设置：iOS 分组内嵌列表，每组带图标</span>
+    </div>
+
+    <div class="col">
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="screen">
+          <div class="largetitle" style="font-size:22px; padding-top:14px">外观</div>
+          <div class="section" style="margin-top:8px">
+            <div class="section-h">外观种类</div>
+            <div class="group">
+              <div class="kind"><div class="thumb" style="background:#e7e2d8"><div class="kcap"><i style="background:#fffd f8"></i><i style="background:#fffdf8"></i><i style="background:#fffdf8"></i><i style="background:#f4bf61"></i></div></div><div><div class="nm">奶油薄荷</div><div class="ds">暖白 · 经典</div></div><span class="grow"></span><span class="val">已选择</span></div>
+              <div class="kind"><div class="thumb" style="background:#e0e7ee"><div class="kcap"><i style="background:#ffffff"></i><i style="background:#ffffff"></i><i style="background:#ffffff"></i><i style="background:#9db8d6"></i></div></div><div><div class="nm">雾蓝</div><div class="ds">冷调 · 安静</div></div></div>
+              <div class="kind"><div class="thumb" style="background:#eaded3"><div class="kcap"><i style="background:#ffffff"></i><i style="background:#ffffff"></i><i style="background:#ffffff"></i><i style="background:#e3b98f"></i></div></div><div><div class="nm">暖杏</div><div class="ds">低饱和 · 温柔</div></div></div>
+              <div class="kind"><div class="thumb" style="background:#dfe1e3"><div class="kcap"><i style="background:#ffffff"></i><i style="background:#ffffff"></i><i style="background:#ffffff"></i><i style="background:#aab0b8"></i></div></div><div><div class="nm">石墨</div><div class="ds">中性 · 克制</div></div></div>
+              <div class="kind on"><div class="thumb" style="backdrop-filter: blur(2px); background: linear-gradient(135deg,#e8e2d6cc,#c4cdd8cc)"><div class="kcap"><i style="background:#ffffffcc"></i><i style="background:#ffffffcc"></i><i style="background:#ffffffcc"></i><i style="background:#1d1d1f"></i></div></div><div><div class="nm">毛玻璃</div><div class="ds">磨砂 · 可贴图调色</div></div><span class="grow"></span><span class="val">可调 ›</span></div>
+            </div>
+            <div class="section-h" style="margin-top:16px">按键样式</div>
+            <div class="group">
+              <div class="row-item"><span class="grow">立体键帽</span><span class="val">关</span><span class="dot"></span></div>
+            </div>
+            <div class="section-h" style="margin-top:16px">深浅模式</div>
+            <div class="group">
+              <div class="row-item"><span class="grow">跟随系统</span><span class="chev">›</span></div>
+            </div>
+          </div>
+        </div>
+        <span class="tag">外观 · 浅色</span>
+      </div>
+      <span class="cap">外观：五种种类的缩略预览卡，选中描边</span>
+    </div>
+  </div>
+
+  <!-- 第二行：键盘两版 + 深色主页 -->
+  <div class="row">
+    <div class="col">
+      <div class="phone">
+        <span class="tag">毛玻璃键盘 · 贴图</span>
+        <div class="wall"></div>
+        <div class="statusbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="kb frost" style="position:absolute">
+          <div class="cand"><b>你好</b><span style="color:var(--ink-3)">妳好 · 拟好</span><span style="font-size:12px;color:var(--ink-3)">‹ ›</span></div>
+          <div style="font-size:11px;color:var(--ink-3);padding:0 14px 2px">int. hello</div>
+          <div class="keys">
+            <div class="k">Q</div><div class="k">W</div><div class="k">E</div><div class="k">R</div><div class="k">T</div><div class="k">Y</div><div class="k">U</div><div class="k">I</div><div class="k">O</div><div class="k">P</div>
+            <div class="k">A</div><div class="k">S</div><div class="k">D</div><div class="k">F</div><div class="k">G</div><div class="k">H</div><div class="k">J</div><div class="k">K</div><div class="k">L</div><div class="k fn">⌫</div>
+            <div class="k fn">⇧</div><div class="k">Z</div><div class="k">X</div><div class="k">C</div><div class="k">V</div><div class="k">B</div><div class="k">N</div><div class="k">M</div><div class="k fn">。/</div><div class="k fn">123</div>
+          </div>
+        </div>
+      </div>
+      <span class="cap">毛玻璃键盘：磨砂面板浮在任意壁纸上</span>
+    </div>
+
+    <div class="col">
+      <div class="phone">
+        <span class="tag">毛玻璃键盘 · 纯色</span>
+        <div class="wall night"></div>
+        <div class="statusbar" style="color:#f5f5f7"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="kb dark" style="position:absolute">
+          <div class="cand" style="color:#f5f5f7"><b>喜欢</b><span style="color:#8e8e93">喜好 · 心欢</span><span style="font-size:12px;color:#8e8e93">‹ ›</span></div>
+          <div style="font-size:11px;color:#8e8e93;padding:0 14px 2px">v. to like</div>
+          <div class="keys">
+            <div class="k">Q</div><div class="k">W</div><div class="k">E</div><div class="k">R</div><div class="k">T</div><div class="k">Y</div><div class="k">U</div><div class="k">I</div><div class="k">O</div><div class="k">P</div>
+            <div class="k">A</div><div class="k">S</div><div class="k">D</div><div class="k">F</div><div class="k">G</div><div class="k">H</div><div class="k">J</div><div class="k">K</div><div class="k">L</div><div class="k fn">⌫</div>
+            <div class="k fn">⇧</div><div class="k">Z</div><div class="k">X</div><div class="k">C</div><div class="k">V</div><div class="k">B</div><div class="k">N</div><div class="k">M</div><div class="k fn">。/</div><div class="k fn">123</div>
+          </div>
+        </div>
+      </div>
+      <span class="cap">深色毛玻璃：夜间面板自动加深</span>
+    </div>
+
+    <div class="col">
+      <div class="phone dark">
+        <div class="statusbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="screen">
+          <div class="largetitle">键词</div>
+          <div class="hero">
+            <div>
+              <div class="slogan">中文输入，<br/>英文一起懂<small>边打字，边把单词留下来</small></div>
+              <span class="cta">试用键盘</span>
+            </div>
+            <div class="mark">词<small>WORD</small></div>
+          </div>
+          <div class="duo">
+            <div class="cell"><span class="ic">📖</span>我的单词</div>
+            <div class="cell"><span class="ic">★</span>今日复习</div>
+          </div>
+          <div class="section">
+            <div class="section-h">快捷功能</div>
+            <div class="group">
+              <div class="row-item"><span class="icon" style="background:#2c2c2e">⌨</span><span class="grow">输入设置</span><span class="chev">›</span></div>
+              <div class="row-item"><span class="icon" style="background:#2c2c2e">文</span><span class="grow">翻译与发音</span><span class="chev">›</span></div>
+            </div>
+          </div>
+        </div>
+        <span class="tag">主页 · 深色</span>
+      </div>
+      <span class="cap">深色模式：纯黑底 + #1c1c1e 卡片</span>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>这版方向的三句话：</b><br/>
+    1. 黑白灰为骨，品牌金只出现在 Logo 与回车键等强调位；<br/>
+    2. 所有列表统一为 iOS 分组内嵌卡片（圆角 16、发丝线、左侧彩色图标底座）；<br/>
+    3. 毛玻璃是「面板浮在内容上」的材质——半透明 + 背景模糊，浅深色各一套。<br/><br/>
+    <b>待你拍板的点：</b>主页是否保留「快捷功能」三行（也可以全部收进设置页做到极致三块内容）；外观种类卡片是否要这种「迷你键盘缩略图」式样。
+  </div>
+</body>
+</html>

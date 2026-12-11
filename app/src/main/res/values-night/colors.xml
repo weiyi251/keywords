@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+SPDX-FileCopyrightText: 2015 - 2024 Rime community
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+<resources>
+    <!-- KeyWords settings home -->
+    <color name="keywords_page_background">#1D1C19</color>
+    <color name="keywords_surface">#292723</color>
+    <color name="keywords_brand_header">#354D41</color>
+    <color name="keywords_brand_header_pressed">#6E9E88</color>
+    <color name="keywords_header_foreground">#F4ECE2</color>
+    <color name="keywords_honey">#E0A947</color>
+    <color name="keywords_honey_pressed">#F0BD60</color>
+    <color name="keywords_on_honey">#3D2C26</color>
+    <color name="keywords_cocoa">#F4ECE2</color>
+    <color name="keywords_cocoa_secondary">#C6B8AA</color>
+    <color name="keywords_divider">#45413A</color>
+    <!--
+      卡片描边（2026-11-15）。深色下卡片 #292723 本来就和页面底 #1D1C19 差 1.14:1，
+      描边要比分隔线更亮才看得出轮廓；vs 卡片 = 1.72:1。
+    -->
+    <color name="keywords_card_stroke">#5A554C</color>
+    <color name="keywords_swatch_stroke">#8A8378</color>
+    <color name="keywords_segment_surface">#302D28</color>
+    <color name="keywords_selection_surface">#354D41</color>
+    <color name="keywords_segment_border">#4A504C</color>
+    <color name="keywords_switch_off">#686D69</color>
+    <color name="keywords_switch_thumb_color">#F4ECE2</color>
+    <!-- 页内滑杆：深色下进度用亮色、拇指描边压暗，白圆才不会在浅槽上糊掉 -->
+    <color name="keywords_slider_progress">#E0A947</color>
+    <color name="keywords_slider_thumb_stroke">#7A746B</color>
+    <!-- 命中所选词书的译词强调色：深色键盘底上要压得住黑色候选条 -->
+    <color name="keywords_wordbook_highlight">#7FC4F0</color>
+    <color name="keywords_wordbook_highlight_1">#7BD8A2</color>
+    <color name="keywords_wordbook_highlight_2">#FFB74D</color>
+    <color name="keywords_wordbook_highlight_3">#FF8A80</color>
+    <color name="keywords_wordbook_highlight_4">#C7A5FF</color>
+</resources>

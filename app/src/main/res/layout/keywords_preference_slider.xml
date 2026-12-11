@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  页内滑杆行（2026-11-15 加）：标题 + 当前值同一行，滑杆就在下面一行，直接拖。
+
+  为什么不再走弹窗：自定义主题有 8 根参数，每调一次都要「点开弹窗 → 拖 → 确定 → 再看预览」，
+  而预览就在同一页上，弹窗把预览整个盖住——用户反馈「交互不好看，有点乱」。
+  改成页内滑杆后，拖动时右侧数字与上方取景预览同时变，一次成型。
+
+  缩进与竖线沿用 keywords_preference_nested 的那套数字（paddingStart 42 + 竖线 2 + 间隔 12
+  = 文字起点 72dp，与父行「自定义主题」的标题对齐），否则这一串参数又会被读成「并排的兄弟」。
+  ThemePageStructureTest 里有一条测试盯住这两个数字必须相等。
+
+  数值放右侧单独一列而不是塞进 summary：标题占满左列，扫读时数字固定在同一列，
+  不用在长短不一的标题后面找数字。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingStart="42dp"
+    android:paddingTop="6dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="2dp">
+
+    <!-- 竖引导线：上下各拉 -6dp/-2dp 抵消行的 padding，相邻行首尾相接成一条不断的线 -->
+    <View
+        android:layout_width="2dp"
+        android:layout_height="match_parent"
+        android:layout_marginTop="-6dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="-2dp"
+        android:background="@color/keywords_divider" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:minHeight="26dp">
+
+            <TextView
+                android:id="@android:id/title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/keywords_cocoa"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/slider_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:gravity="end"
+                android:maxLines="1"
+                android:minWidth="44dp"
+                android:textColor="@color/keywords_cocoa"
+                android:textSize="15sp"
+                android:fontFamily="sans-serif-medium" />
+        </LinearLayout>
+
+        <!--
+          滑杆本体：thumb/track 用项目统一的两支 drawable，不在这里写颜色，
+          深色模式由 values-night 那份换值，避免两处各画一套。
+          paddingStart/End 归零，让滑杆两端与上方标题/数字对齐，不吃默认的 16dp 内缩。
+        -->
+        <SeekBar
+            android:id="@+id/slider_bar"
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:layout_marginTop="2dp"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            android:progressDrawable="@drawable/keywords_slider_track"
+            android:splitTrack="false"
+            android:thumb="@drawable/keywords_slider_thumb" />
+
+        <!--
+          说明文字：只在滑杆不可拖时出现（没选背景图 / 没开毛玻璃）。
+          没有它的话，一根灰着的滑杆只会被读成「这个设置坏了」——
+          装机反馈「有的参数滑不动」正是这个。
+        -->
+        <TextView
+            android:id="@android:id/summary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/keywords_cocoa_secondary"
+            android:textSize="12sp"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,5 @@
+<resources>
+    <color name="learning_word_ink">#64D8B5</color>
+    <color name="learning_meaning_ink">#FFA686</color>
+    <color name="learning_link_ink">#8EBEFF</color>
+</resources>

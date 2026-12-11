@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="words_detail">查看释义</string>
+    <string name="words_source_offline">释义来源：离线词典</string>
+    <string name="words_source_cloud">云端翻译 · 请确认这个义项适合你</string>
+    <string name="words_no_meaning">暂时没有可靠释义</string>
+    <string name="words_no_meaning_hint">这条输入仍保留在历史中；有可靠的英文释义后，才能加入学习。</string>
+    <string name="words_new">新加入</string>
+    <string name="words_due">今天待复习</string>
+    <string name="words_next_review">下次复习：%1$s</string>
+    <string name="words_familiar">较熟悉 · 下次复习：%1$s</string>
+    <string name="words_empty_learning_hint">打开最近遇见或收藏的词，查看释义后选择“加入学习”。</string>
+    <string name="words_review_empty">现在没有待复习的词</string>
+    <string name="words_back">返回我的单词</string>
+    <string name="words_error">暂时无法保存，请重试。</string>
+    <string name="words_unavailable">本地词本暂不可用，请关闭并重新打开应用后重试。</string>
+    <string name="words_confirm_save">收藏这个义项？</string>
+    <string name="words_correct_case">修正英文大小写</string>
+    <string name="words_correct_case_hint">只调整字母大小写，保留当前义项和复习进度。</string>
+    <string name="words_resume">继续复习 · 剩余 %1$d 词</string>
+    <string name="words_review_count">复习 %1$d 个词</string>
+</resources>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+SPDX-FileCopyrightText: 2015 - 2024 Rime community
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+<!--
+  主题定义（2026-11-15 重构：拆出日夜共用的 Base）。
+
+  为什么拆：此前本文件同时放着「偏好行样式映射」与「颜色项」，而 values-night/themes.xml
+  只重写了一份**残缺**的 Theme.TrimeAppTheme —— 它没有 preferenceStyle 那五条映射。
+  后果是暗色模式下所有偏好行回落到 androidx 默认布局：行高、内边距、图标底座全变，
+  用户反馈「暗色和亮色不只有颜色区别，间距、位置都有区别」。
+
+  拆法：把与日夜无关的东西（Widget.KeyWords.Preference.* 五条样式 + 五条设置映射）
+  放进 Base，两份 themes.xml 都继承 Base，各自只声明跟日夜有关的项。
+  颜色一律继续走 @color/ 引用，深色值由 values-night/colors.xml 提供。
+
+  规则：**新增任何与间距、尺寸、布局相关的主题项，只能加进 Base。**
+  加进某个具体主题里，就等于又造出一处日夜不一致。
+-->
+
+<resources>
+    <style name="Widget.KeyWords.Preference" parent="Preference.Material">
+        <item name="android:layout">@layout/keywords_preference</item>
+    </style>
+
+    <style name="Widget.KeyWords.Preference.Dialog" parent="Preference.DialogPreference.Material">
+        <item name="android:layout">@layout/keywords_preference</item>
+    </style>
+
+    <style name="Widget.KeyWords.Preference.Switch" parent="Preference.SwitchPreferenceCompat.Material">
+        <item name="android:layout">@layout/keywords_preference</item>
+    </style>
+
+    <style name="Widget.KeyWords.Preference.SwitchLegacy" parent="Preference.SwitchPreference.Material">
+        <item name="android:layout">@layout/keywords_preference</item>
+    </style>
+
+    <style name="Widget.KeyWords.Preference.Category" parent="Preference.Category.Material">
+        <item name="android:layout">@layout/keywords_preference_category</item>
+    </style>
+
+    <!--
+      日夜共用的主题基底。
+      parent 用 DayNight：亮/暗由 MainActivity 的 AppCompatDelegate.setDefaultNightMode
+      按用户设置决定，两份 themes.xml 都继承它即可，不需要各自换 parent。
+    -->
+    <style name="Theme.TrimeAppTheme.Base" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/keywords_product_accent</item>
+        <item name="android:colorAccent">@color/keywords_product_accent</item>
+        <item name="android:colorBackground">@color/keywords_page_background</item>
+        <item name="android:textColorPrimary">@color/keywords_cocoa</item>
+        <item name="android:textColorSecondary">@color/keywords_cocoa_secondary</item>
+        <!-- 偏好设置页统一主页卡片风：这五条必须日夜共用，否则暗色下行高与缩进都会变 -->
+        <item name="preferenceStyle">@style/Widget.KeyWords.Preference</item>
+        <item name="dialogPreferenceStyle">@style/Widget.KeyWords.Preference.Dialog</item>
+        <item name="switchPreferenceCompatStyle">@style/Widget.KeyWords.Preference.Switch</item>
+        <item name="switchPreferenceStyle">@style/Widget.KeyWords.Preference.SwitchLegacy</item>
+        <item name="preferenceCategoryStyle">@style/Widget.KeyWords.Preference.Category</item>
+    </style>
+
+    <!-- 亮色：全部继承 Base，本文件不额外覆盖任何项 -->
+    <style name="Theme.TrimeAppTheme" parent="Theme.TrimeAppTheme.Base" />
+
+    <!-- 对话框：浅色父主题决定它长得像「亮色对话框」，颜色走 @color/ 引用 -->
+    <style name="Theme.DialogTheme" parent="@android:style/Theme.DeviceDefault.Light.Dialog">
+        <item name="android:colorAccent">@color/keywords_product_accent</item>
+        <item name="android:colorBackground">@color/keywords_surface</item>
+        <item name="android:textColorPrimary">@color/keywords_cocoa</item>
+        <item name="android:textColorSecondary">@color/keywords_cocoa_secondary</item>
+    </style>
+</resources>

@@ -1,0 +1,44 @@
+﻿# 联想补充表（手工维护）
+#
+# 由 tools/build_association_table.py 合并进 app/src/main/assets/keywords/association-zh.tsv，
+# 不直接进 APK。格式：<前词>\t<后继>\t<权重>[\tc]
+#
+#   - 默认「追加型」：点击后把后继接在光标后（中文联想、邮箱域名）
+#   - 第四列 `c` 为「补全型」：点击后替换掉刚上屏的前词（英文词条）
+#
+# 这里只放 Rime 词频表生成不出来的内容：符号前缀与拉丁字母术语。
+# 权重只是排序用，取远高于词频表的值，保证手写条目排在自动生成的前面。
+
+# ── 邮箱域名：打完 @ 直接给常见后缀 ──
+@	qq.com	90000
+@	163.com	89000
+@	126.com	88000
+@	gmail.com	87000
+@	outlook.com	86000
+@	icloud.com	85000
+@	hotmail.com	84000
+@	yahoo.com	83000
+@	139.com	82000
+@	sina.com	81000
+@	foxmail.com	80000
+
+# ── 英文术语补全：选中后替换刚上屏的前缀 ──
+git	GitHub	c
+git	Gitee	c
+git	gitignore	c
+git	git clone	c
+git	git push	c
+git	git pull	c
+git	git commit	c
+git	git status	c
+npm	npm install	c
+npm	npm run dev	c
+node	Node.js	c
+vue	Vue.js	c
+react	React	c
+docker	Docker	c
+docker	Dockerfile	c
+k8s	Kubernetes	c
+js	JavaScript	c
+ts	TypeScript	c
+py	Python	c

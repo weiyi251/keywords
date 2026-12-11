@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="learning_weak_previous">上一頁</string>
+    <string name="learning_weak_next">下一頁</string>
+    <string name="learning_backup">備份與還原</string>
+    <string name="learning_backup_confirm">確認繼續</string>
+    <string name="learning_backup_cancel">取消</string>
+</resources>

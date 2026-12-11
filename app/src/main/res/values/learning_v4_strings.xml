@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentences_save">Save sentence</string>
+    <string name="sentences_saved">Saved to sentence book</string>
+    <string name="sentences_save_failed">Couldn\'t save: make sure the translation is valid, with at most 200 Chinese characters and 2,000 English characters</string>
+    <string name="sentences_close">Collapse</string>
+    <string name="learning_other_meanings">More meanings</string>
+    <string name="learning_examples">Usage examples</string>
+    <string name="learning_forms">Word forms</string>
+    <string name="learning_expand">Expand all meanings</string>
+    <string name="learning_missing">Not available yet</string>
+    <string name="learning_english_definitions">English definitions</string>
+    <string name="learning_slow_short">Slow</string>
+</resources>

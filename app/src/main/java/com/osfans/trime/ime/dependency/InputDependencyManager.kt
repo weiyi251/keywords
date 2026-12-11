@@ -1,0 +1,129 @@
+/*
+ * SPDX-FileCopyrightText: 2015 - 2026 Rime community
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package com.osfans.trime.ime.dependency
+
+import android.content.Context
+import androidx.lifecycle.lifecycleScope
+import com.osfans.trime.daemon.RimeSession
+import com.osfans.trime.data.theme.Theme
+import com.osfans.trime.data.translation.CloudCandidateTranslationController
+import com.osfans.trime.ime.bar.InputBarDelegate
+import com.osfans.trime.ime.broadcast.EnterKeyDisplayDelegate
+import com.osfans.trime.ime.broadcast.InputBroadcastReceiver
+import com.osfans.trime.ime.broadcast.InputBroadcaster
+import com.osfans.trime.ime.candidates.bilingual.CandidateTranslationDelayScheduler
+import com.osfans.trime.ime.candidates.bilingual.CandidateTranslationDelayTask
+import com.osfans.trime.ime.candidates.bilingual.CandidateTranslationRevealController
+import com.osfans.trime.ime.candidates.compact.CompactCandidateDelegate
+import com.osfans.trime.ime.composition.PreeditDelegate
+import com.osfans.trime.ime.core.InputView
+import com.osfans.trime.ime.core.TrimeInputMethodService
+import com.osfans.trime.ime.keyboard.CommonKeyboardActionListener
+import com.osfans.trime.ime.keyboard.KeyboardWindow
+import com.osfans.trime.ime.keyboard.handwriting.HandwritingWindow
+import com.osfans.trime.ime.keywords.KeyWordsTranslationController
+import com.osfans.trime.ime.popup.PopupDelegate
+import com.osfans.trime.ime.symbol.LiquidWindow
+import com.osfans.trime.ime.window.BoardWindowManager
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.kodein.di.DI
+import org.kodein.di.allInstances
+import org.kodein.di.bindSingleton
+import org.kodein.di.instance
+
+class InputDependencyManager(
+    inputView: InputView,
+    context: Context,
+    theme: Theme,
+    service: TrimeInputMethodService,
+    rime: RimeSession,
+) {
+    val inputModule = DI.Module("input") {
+        bindSingleton { inputView }
+        bindSingleton { context }
+        bindSingleton { theme }
+        bindSingleton { service }
+        bindSingleton { rime }
+        bindSingleton { InputBroadcaster() }
+        bindSingleton { PopupDelegate() }
+        bindSingleton { EnterKeyDisplayDelegate() }
+        bindSingleton { PreeditDelegate() }
+        bindSingleton { CommonKeyboardActionListener() }
+        bindSingleton { BoardWindowManager() }
+        bindSingleton { InputBarDelegate() }
+        bindSingleton { CompactCandidateDelegate() }
+        bindSingleton { CloudCandidateTranslationController() }
+        bindSingleton { KeyWordsTranslationController() }
+        bindSingleton {
+            CandidateTranslationRevealController(
+                scheduler =
+                CandidateTranslationDelayScheduler { delayMillis, block ->
+                    val job = service.lifecycleScope.launch {
+                        delay(delayMillis)
+                        block()
+                    }
+                    CandidateTranslationDelayTask { job.cancel() }
+                },
+            )
+        }
+        bindSingleton { KeyboardWindow() }
+        bindSingleton { LiquidWindow() }
+        bindSingleton { HandwritingWindow() }
+    }
+
+    val di = DI {
+        import(inputModule)
+    }
+
+    private val broadcaster: InputBroadcaster by di.instance()
+    private val translationRevealController: CandidateTranslationRevealController by di.instance()
+    private val cloudCandidateTranslationController: CloudCandidateTranslationController by di.instance()
+    private val keyWordsTranslationController: KeyWordsTranslationController by di.instance()
+
+    fun start() {
+        translationRevealController.start()
+        cloudCandidateTranslationController.start()
+        keyWordsTranslationController.start()
+        broadcaster.addReceiver(translationRevealController)
+        val receivers: List<InputBroadcastReceiver> by di.allInstances()
+        receivers.forEach { broadcaster.addReceiver(it) }
+    }
+
+    fun stop() {
+        translationRevealController.stop()
+        cloudCandidateTranslationController.stop()
+        keyWordsTranslationController.stop()
+        broadcaster.clear()
+    }
+
+    companion object Factory {
+        private var instance: InputDependencyManager? = null
+
+        /**
+         * 输入法依赖图是否已建立（即 InputView 是否创建过）。
+         *
+         * 给「设置页改了偏好要不要通知输入法」这类跨进程边界用：设置页可能在任何时候
+         * 打开，那时输入法窗口未必存在，直接 [getInstance] 会抛异常并让应用闪退。
+         */
+        val isInitialized: Boolean
+            get() = instance != null
+
+        fun initialize(
+            inputView: InputView,
+            context: Context,
+            theme: Theme,
+            service: TrimeInputMethodService,
+            rime: RimeSession,
+        ): InputDependencyManager = InputDependencyManager(inputView, context, theme, service, rime).also {
+            instance = it
+        }
+
+        fun getInstance(): InputDependencyManager = instance ?: throw IllegalStateException(
+            "InputDependencyManager is not initialized. Call InputDependencyManager.initialize(...) before getInstance().",
+        )
+    }
+}

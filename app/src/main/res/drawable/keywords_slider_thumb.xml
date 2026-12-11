@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  页内滑杆的拇指（2026-11-15 加）。
+
+  一个纯白圆 + 细描边：白圆在浅灰槽与强调色进度上都看得清，
+  描边保证它在浅色底（白卡片）上不会糊成一片。
+  圆的直径 14dp——比系统默认的 20dp 小一档，因为这一页同时有 8 根滑杆在屏上，
+  默认尺寸会显得很吵。
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="@color/keywords_surface" />
+    <stroke
+        android:width="1.5dp"
+        android:color="@color/keywords_slider_thumb_stroke" />
+    <size
+        android:width="14dp"
+        android:height="14dp" />
+</shape>

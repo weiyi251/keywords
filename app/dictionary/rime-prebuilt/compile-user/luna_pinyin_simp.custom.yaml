@@ -1,0 +1,17 @@
+patch:
+  schema/name: 好好拼音
+  translator/dictionary: haohao_pinyin
+  translator/user_dict: luna_pinyin
+  translator/max_word_length: 6
+  translator/enable_correction: false
+  translator/enable_charset_filter: true
+  engine/filters/+:
+    - charset_filter
+  engine/translators:
+    - punct_translator
+    - table_translator@custom_phrase
+    - reverse_lookup_translator
+    - haohao_script_translator
+  speller/algebra:
+    __patch:
+      - pinyin:/abbreviation

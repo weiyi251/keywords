@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ SPDX-FileCopyrightText: 2015 - 2026 Rime community
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/keywords_page_background"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    tools:context=".ui.setup.SetupFragment">
+
+    <!-- ScrollView 的直接子项必须是 wrap_content：用 match_parent 时内容超高会被强制拉伸，
+         且 NestedScrollView 的 measure 语义下高度不可预期。 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingTop="28dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="28dp">
+
+        <ImageView
+            android:id="@+id/step_icon"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:background="@drawable/keywords_preview_badge_background"
+            android:contentDescription="@null"
+            android:padding="22dp"
+            android:src="@drawable/ic_baseline_keyboard_24"
+            app:tint="@color/keywords_header_foreground" />
+
+        <TextView
+            android:id="@+id/step_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.KeyWords.SetupTitle"
+            tools:text="启用键词" />
+
+        <TextView
+            android:id="@+id/hint_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp"
+            android:textColor="@color/keywords_cocoa_secondary"
+            android:textSize="16sp"
+            tools:text="在系统设置中打开键词，返回后会自动继续。" />
+
+        <LinearLayout
+            android:id="@+id/done_state"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/keywords_preview_badge_background"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="16dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/done_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_baseline_check_circle_24"
+                app:tint="@color/keywords_header_foreground" />
+
+            <TextView
+                android:id="@+id/done_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textColor="@color/keywords_header_foreground"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                tools:text="这一步已完成" />
+        </LinearLayout>
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/action_button"
+            style="@style/Widget.KeyWords.SetupPrimaryButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="26dp"
+            tools:text="前往系统设置" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

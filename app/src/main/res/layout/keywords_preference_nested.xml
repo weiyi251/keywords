@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  从属行（2026-11-15 加）：归属于某个「主行」的参数。
+
+  缩进量按「与父行标题文字左对齐」定，不是凭感觉给一个 16dp：
+  父行「自定义主题」的文字起点 = 列表边距 16dp + 行内 16dp + 图标 28dp + 图标后间隔 12dp = 72dp。
+  所以这里让文字起点落在 72dp（列表边距 16dp + paddingStart 42dp + 竖线 2dp + 间隔 12dp = 72dp），
+  子项文字就**正好落在父行标题的下方**。
+
+  早先用 32dp（只缩了一格），结果子项文字停在父行的**图标**位置，
+  比父行标题还靠左 40dp，视觉上是「并排的兄弟」而不是「下级」——
+  这就是用户两次反馈「看不出来上下级关系」的原因。
+
+  **光靠缩进不够**（第二次反馈之后加的）：缩进是弱信号，深色模式下一排左对齐的文字
+  很难靠 40dp 的差异读出从属关系。所以在左边加一条 2dp 竖引导线，
+  从第一个子项一直画到最后一个，把这一串行在视觉上框成「一个整体」。
+  线画在行内（paddingStart 之前），不用额外 ItemDecoration，滚动手势也不受影响。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="52dp"
+    android:orientation="horizontal"
+    android:paddingStart="42dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="8dp">
+
+    <!--
+      竖引导线：贴在缩进位置上，颜色用分隔线色（低对比，不抢内容）。
+      上下各拉 -8dp（抵消行的 paddingTop/Bottom），相邻行的两段线首尾相接、
+      连成一条不断开的竖线——不用按组统一画，也就不用关心组首组尾。
+
+      线的位置由 paddingStart 42dp 决定，即文字起点 72dp 向左让出 30dp（2dp 线 + 12dp 间隔后剩 16dp 留白）。
+    -->
+    <View
+        android:layout_width="2dp"
+        android:layout_height="match_parent"
+        android:layout_marginTop="-8dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="-8dp"
+        android:background="@color/keywords_divider" />
+
+    <!--
+      内容整体再右移 42dp：14(线左) + 2(线) + 12(线右间隔) = 28dp 用于线，
+      余下的让文字落到 72dp 位置，与父行标题对齐。
+    -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@android:id/title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/keywords_cocoa"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@android:id/summary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/keywords_cocoa_secondary"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <!-- 右列：当前数值，仅滑杆这类有值的行使用（由代码写入） -->
+    <TextView
+        android:id="@+id/nested_value"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:gravity="end"
+        android:maxLines="1"
+        android:minWidth="36dp"
+        android:textColor="@color/keywords_cocoa_secondary"
+        android:textSize="14sp" />
+
+    <FrameLayout
+        android:id="@android:id/widget_frame"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp" />
+</LinearLayout>

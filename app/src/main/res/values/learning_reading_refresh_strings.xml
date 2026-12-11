@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reading_more">More</string>
+    <string name="reading_more_examples">More examples</string>
+    <string name="reading_collapse_meanings">Collapse meanings</string>
+    <string name="reading_expand">Expand</string>
+    <string name="reading_collapse">Collapse</string>
+    <string name="reading_section_state">%1$s, %2$s</string>
+    <string name="reading_save_local">This word and its meanings are saved on this device only.</string>
+</resources>

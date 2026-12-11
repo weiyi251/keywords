@@ -1,0 +1,847 @@
+# SPDX-FileCopyrightText: 2026 KeyWords IME contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# 键词的简体优先主题。继承原版 Trime 的颜色和通用候选配置，
+# 仅覆盖面向普通中文用户的键盘布局与基础按键。
+__include: trime:/
+
+config_version: "3.3"
+name: 键词
+author: KeyWords IME contributors
+
+style:
+  # Use the device's regular sans-serif, consistently across Chinese and Latin.
+  candidate_font: ["system:sans-serif"]
+  key_font: ["system:sans-serif"]
+  comment_font: ["system:sans-serif"]
+  symbol_font: ["system:sans-serif"]
+  text_font: ["system:sans-serif"]
+  candidate_padding: 10
+  candidate_spacing: 2
+  candidate_border: 0
+  candidate_border_round: 0
+  candidate_view_height: 30
+  candidate_corner_radius: 10
+  candidate_text_size: 20
+  comment_text_size: 12
+  comment_height: 0
+  compact_candidate_text_size: 20
+  compact_translation_text_size: 13
+  compact_phonetic_text_size: 10
+  horizontal_gap: 4
+  vertical_gap: 8
+  keyboard_padding: 3
+  keyboard_padding_bottom: 40
+  keyboard_padding_land: 24
+  keyboard_padding_land_bottom: 6
+  key_height: 50
+  key_cap_height: 0
+  key_text_size: 20
+  key_long_text_size: 16
+  symbol_text_size: 11
+  key_border: 1
+  key_press_offset_y: 1
+  key_shadow_offset_y: 1
+  label_text_size: 16
+  popup_text_size: 16
+  # 上滑选符号的预览气泡。placePopup 用的是 topMargin = 按键底边 - popup_height - popup_bottom_margin，
+  # 所以要让气泡落在按键上方，popup_bottom_margin 要大于键高（key_height 50 + 约 10 的间隙）。
+  # 这几项缺省是 0，不设的话气泡是 0x0，完全看不见。
+  popup_width: 44
+  popup_height: 44
+  popup_key_height: 44
+  popup_bottom_margin: 60
+  keyboard_height: 252
+  keyboard_height_land: 180
+  preview_height: 54
+  preview_offset: -10
+  preview_text_size: 18
+  round_corner: 9
+  reset_ascii_mode_on_focus_change: false
+
+preedit:
+  horizontal_padding: 10
+  top_end_radius: 8
+  foreground:
+    font_size: 14
+
+window:
+  insets:
+    vertical: 6
+    horizontal: 6
+  item_padding:
+    vertical: 2
+    horizontal: 6
+  corner_radius: 12
+  border: 1
+  shadow: 4
+  foreground:
+    label_font_size: 12
+    text_font_size: 16
+    comment_font_size: 12
+
+tool_bar:
+  equal_width: true
+  builtin_icon_size: 18
+  builtin_icon_color: toolbar_icon_color
+  builtin_icon_highlight_color: hilited_toolbar_icon_color
+  button_spacing: 0
+  primary_button:
+    size: [48, 48]
+    background:
+      type: rectangle
+      corner_radius: 8
+      vertical_inset: 4
+      horizontal_inset: 4
+    foreground:
+      style: "ic@view_grid_outline"
+      normal: toolbar_icon_color
+      highlight: hilited_toolbar_icon_color
+      font_size: 18
+      padding: 10
+    action: KeyWordsToolbox
+  buttons:
+    - size: [48, 48]
+      foreground: {style: "ic@chevron_down", normal: toolbar_icon_color, highlight: hilited_toolbar_icon_color, font_size: 18, padding: 10}
+      action: Hide
+    - size: [48, 48]
+      foreground: {style: "ic@keyboard_outline", normal: toolbar_icon_color, highlight: hilited_toolbar_icon_color, font_size: 18, padding: 10}
+      action: KeyWordsKeyboardMenu
+    - size: [48, 48]
+      foreground: {style: "ic@emoticon_outline", normal: toolbar_icon_color, highlight: hilited_toolbar_icon_color, font_size: 18, padding: 10}
+      action: liquid_keyboard_emoji
+    - size: [48, 48]
+      foreground: {style: "ic@cursor_text", normal: toolbar_icon_color, highlight: hilited_toolbar_icon_color, font_size: 18, padding: 10}
+      action: KeyWordsEditor
+      long_press_action: clipboard_window
+    - size: [48, 48]
+      foreground: {style: "ic@gesture", normal: toolbar_icon_color, highlight: hilited_toolbar_icon_color, font_size: 18, padding: 10}
+      action: KeyWordsHandwriting
+    - size: [48, 48]
+      foreground: {style: "ic@microphone_outline", normal: toolbar_icon_color, highlight: hilited_toolbar_icon_color, font_size: 18, padding: 10}
+      action: VOICE_ASSIST
+
+preset_keys:
+  BackSpace: {label: "ic@backspace_outline", preview: "", repeatable: true, slide_delete: true, functional: true, send: BackSpace}
+  Shift_L: {label: "ic@apple_keyboard_shift", preview: "", functional: true, send: Shift_L, shift_lock: long}
+  Mode_switch: {toggle: ascii_mode, preview: "", functional: true, send: SWITCH_CHARSET, states: [中, 英]}
+  KeyWordsNumber: {label: "123", preview: "", functional: true, send: Eisu_toggle, select: number}
+  KeyWordsNumberSymbols: {label: 符, preview: "", functional: true, send: Eisu_toggle, select: number_symbols}
+  KeyWordsNumberBack: {label: 返回, preview: "", functional: true, send: Eisu_toggle, select: .default}
+  KeyWordsNumberSpace: {label: "ic@keyboard_space", preview: "", slide_cursor: true, functional: false, send: space}
+  KeyWordsSymbols: {label: 符, preview: "", functional: true, send: Eisu_toggle, select: symbols}
+  KeyWordsLetters: {label: ABC, preview: "", functional: true, send: Eisu_toggle, select: .default}
+  KeyWordsSpace: {label: "ic@keyboard_space", preview: "", slide_cursor: true, functional: false, send: space}
+  KeyWordsReturn: {label: "ic@keyboard_return", preview: "", functional: true, send: Return}
+  KeyWordsToolbox: {label: "好", preview: "", functional: true, send: FUNCTION, command: keywords_toolbox}
+  KeyWordsPhrases: {label: 常用语, preview: "", functional: true, send: FUNCTION, command: clipboard_window, option: '1'}
+  KeyWordsTranslation: {label: 翻译, preview: "", functional: true, send: FUNCTION, command: keywords_translation}
+  KeyWordsInputFootprints: {label: 单词, preview: "", functional: true, send: FUNCTION, command: keywords_input_footprints}
+  KeyWordsEditor: {label: 编辑, preview: "", functional: true, send: FUNCTION, command: keywords_editor}
+  KeyWordsKeyboardMenu: {label: 键盘, preview: "", functional: true, send: FUNCTION, command: menu_keyboard}
+  KeyWordsHandwriting: {label: "ic@gesture", preview: "", functional: true, send: FUNCTION, command: keywords_handwriting}
+  KeyWordsNineSplit: {label: 分词, preview: "", send: apostrophe}
+  KeyWordsNineClear: {label: 重输, preview: "", functional: true, send: Escape}
+
+preset_color_schemes:
+  default:
+    name: 键词浅色
+    author: KeyWords IME contributors
+    dark_scheme: keywords_dark
+    back_color: 0xf5f5f7
+    root_background: 0xf5f5f7
+    keyboard_back_color: 0xe3e3e5
+    candidate_background: 0xfaf8f3
+    candidate_border_color: 0xe3e3e5
+    candidate_separator_color: 0xe3e3e5
+    border_color: 0xe3e3e5
+    candidate_text_color: 0x1d1d1f
+    comment_text_color: 0x6e6e73
+    label_color: 0x6e6e73
+    text_color: 0x1d1d1f
+    text_back_color: 0xf5f5f7
+    key_back_color: 0xffffff
+    key_border_color: 0xe3e3e5
+    key_shadow_color: 0x1f1d1d1f
+    key_highlight_color: 0x66ffffff
+    key_text_color: 0x1d1d1f
+    key_symbol_color: 0xaeb2b8
+    off_key_back_color: 0xe8e8ea
+    off_key_text_color: 0x1d1d1f
+    off_key_symbol_color: 0xaeb2b8
+    toolbar_icon_color: 0x6e6e73
+    hilited_toolbar_icon_color: 0x1d1d1f
+    on_key_back_color: 0x1d1d1f
+    on_key_text_color: 0x1d1d1f
+    on_key_symbol_color: 0xffffff
+    hilited_key_back_color: 0xdedee0
+    hilited_key_text_color: 0x1d1d1f
+    hilited_key_symbol_color: 0xe8ac43
+    hilited_off_key_back_color: 0xd0d0d3
+    hilited_off_key_text_color: 0x1d1d1f
+    hilited_off_key_symbol_color: 0xe8ac43
+    hilited_on_key_back_color: 0xe8ac43
+    hilited_on_key_text_color: 0x1d1d1f
+    hilited_on_key_symbol_color: 0xffffff
+    hilited_candidate_back_color: 0xdcece2
+    hilited_candidate_text_color: 0x367553
+    hilited_comment_text_color: 0x1d1d1f
+    hilited_back_color: 0xdcece2
+    hilited_text_color: 0x1d1d1f
+    preview_back_color: 0x1d1d1f
+    preview_text_color: 0xffffff
+    shadow_color: 0x000000
+
+  keywords_dark:
+    name: 键词深色
+    author: KeyWords IME contributors
+    light_scheme: default
+    back_color: 0x24231f
+    root_background: 0x1d1c19
+    keyboard_back_color: 0x24231f
+    candidate_background: 0x24231f
+    candidate_border_color: 0x45413a
+    candidate_separator_color: 0x45413a
+    border_color: 0x45413a
+    candidate_text_color: 0xf4ece2
+    comment_text_color: 0xc6b8aa
+    label_color: 0xc6b8aa
+    text_color: 0xf0bd60
+    text_back_color: 0x24231f
+    key_back_color: 0x302d28
+    key_border_color: 0x45413a
+    key_shadow_color: 0x66000000
+    key_highlight_color: 0x24ffffff
+    key_text_color: 0xf4ece2
+    key_symbol_color: 0x767c86
+    off_key_back_color: 0x354d41
+    off_key_text_color: 0xf4ece2
+    off_key_symbol_color: 0x767c86
+    toolbar_icon_color: 0x9298a2
+    hilited_toolbar_icon_color: 0xf0bd60
+    on_key_back_color: 0xe0a947
+    on_key_text_color: 0x3d2c26
+    on_key_symbol_color: 0x3d2c26
+    hilited_key_back_color: 0x405b4b
+    hilited_key_text_color: 0xffffff
+    hilited_key_symbol_color: 0xd6e0ff
+    hilited_off_key_back_color: 0x465549
+    hilited_off_key_text_color: 0xffffff
+    hilited_off_key_symbol_color: 0xd6e0ff
+    hilited_on_key_back_color: 0xf0bd60
+    hilited_on_key_text_color: 0x3d2c26
+    hilited_on_key_symbol_color: 0x3d2c26
+    hilited_candidate_back_color: 0x354d41
+    hilited_candidate_text_color: 0x9bd4bb
+    hilited_comment_text_color: 0xf0bd60
+    hilited_back_color: 0x354d41
+    hilited_text_color: 0xf0bd60
+    preview_back_color: 0xf4ece2
+    preview_text_color: 0x3d2c26
+    shadow_color: 0x000000
+
+  keywords_mist:
+    name: 雾蓝
+    author: KeyWords IME contributors
+    dark_scheme: keywords_mist_dark
+    back_color: 0xf2f6fa
+    root_background: 0xf2f6fa
+    keyboard_back_color: 0xe0e7ee
+    candidate_background: 0xf2f6fa
+    candidate_border_color: 0xcdd7e1
+    candidate_separator_color: 0xcdd7e1
+    border_color: 0xcdd7e1
+    candidate_text_color: 0x263d50
+    comment_text_color: 0x5b7082
+    label_color: 0x5b7082
+    text_color: 0x263d50
+    text_back_color: 0xf2f6fa
+    key_back_color: 0xffffff
+    key_border_color: 0xcdd7e1
+    key_shadow_color: 0x18000000
+    key_highlight_color: 0x66ffffff
+    key_text_color: 0x263d50
+    key_symbol_color: 0x8696a5
+    off_key_back_color: 0xcfdfeb
+    off_key_text_color: 0x263d50
+    off_key_symbol_color: 0x8696a5
+    toolbar_icon_color: 0x5b7082
+    hilited_toolbar_icon_color: 0x285e82
+    on_key_back_color: 0x356c91
+    on_key_text_color: 0xffffff
+    on_key_symbol_color: 0xffffff
+    hilited_key_back_color: 0xcfdfeb
+    hilited_key_text_color: 0x263d50
+    hilited_key_symbol_color: 0x285e82
+    hilited_off_key_back_color: 0xbad0e0
+    hilited_off_key_text_color: 0x263d50
+    hilited_off_key_symbol_color: 0x285e82
+    hilited_on_key_back_color: 0x285e82
+    hilited_on_key_text_color: 0xffffff
+    hilited_on_key_symbol_color: 0xffffff
+    hilited_candidate_back_color: 0xcfdfeb
+    hilited_candidate_text_color: 0x285e82
+    hilited_comment_text_color: 0x285e82
+    hilited_back_color: 0xcfdfeb
+    hilited_text_color: 0x285e82
+    preview_back_color: 0x263d50
+    preview_text_color: 0xffffff
+    shadow_color: 0x000000
+
+  keywords_mist_dark:
+    name: 雾蓝 · 夜
+    author: KeyWords IME contributors
+    light_scheme: keywords_mist
+    back_color: 0x1b2631
+    root_background: 0x1b2631
+    keyboard_back_color: 0x17222c
+    candidate_background: 0x1b2631
+    candidate_border_color: 0x405363
+    candidate_separator_color: 0x405363
+    border_color: 0x405363
+    candidate_text_color: 0xe9f1f8
+    comment_text_color: 0xb0c2d1
+    label_color: 0xb0c2d1
+    text_color: 0xe9f1f8
+    text_back_color: 0x1b2631
+    key_back_color: 0x293a49
+    key_border_color: 0x405363
+    key_shadow_color: 0x66000000
+    key_highlight_color: 0x18ffffff
+    key_text_color: 0xe9f1f8
+    key_symbol_color: 0x8199ac
+    off_key_back_color: 0x304f67
+    off_key_text_color: 0xe9f1f8
+    off_key_symbol_color: 0x8199ac
+    toolbar_icon_color: 0xb0c2d1
+    hilited_toolbar_icon_color: 0xa9d1ec
+    on_key_back_color: 0x97c4e4
+    on_key_text_color: 0x183449
+    on_key_symbol_color: 0x183449
+    hilited_key_back_color: 0x304f67
+    hilited_key_text_color: 0xe9f1f8
+    hilited_key_symbol_color: 0xa9d1ec
+    hilited_off_key_back_color: 0x3c617c
+    hilited_off_key_text_color: 0xe9f1f8
+    hilited_off_key_symbol_color: 0xa9d1ec
+    hilited_on_key_back_color: 0xa9d1ec
+    hilited_on_key_text_color: 0x183449
+    hilited_on_key_symbol_color: 0x183449
+    hilited_candidate_back_color: 0x304f67
+    hilited_candidate_text_color: 0xa9d1ec
+    hilited_comment_text_color: 0xa9d1ec
+    hilited_back_color: 0x304f67
+    hilited_text_color: 0xa9d1ec
+    preview_back_color: 0xe9f1f8
+    preview_text_color: 0x293a49
+    shadow_color: 0x000000
+
+  keywords_apricot:
+    name: 暖杏
+    author: KeyWords IME contributors
+    dark_scheme: keywords_apricot_dark
+    back_color: 0xfbf3eb
+    root_background: 0xfbf3eb
+    keyboard_back_color: 0xeee1d5
+    candidate_background: 0xfbf3eb
+    candidate_border_color: 0xdccabb
+    candidate_separator_color: 0xdccabb
+    border_color: 0xdccabb
+    candidate_text_color: 0x513c32
+    comment_text_color: 0x796052
+    label_color: 0x796052
+    text_color: 0x513c32
+    text_back_color: 0xfbf3eb
+    key_back_color: 0xfffaf5
+    key_border_color: 0xdccabb
+    key_shadow_color: 0x18000000
+    key_highlight_color: 0x66ffffff
+    key_text_color: 0x513c32
+    key_symbol_color: 0xa08877
+    off_key_back_color: 0xf0d9c3
+    off_key_text_color: 0x513c32
+    off_key_symbol_color: 0xa08877
+    toolbar_icon_color: 0x796052
+    hilited_toolbar_icon_color: 0x97532f
+    on_key_back_color: 0xa15d38
+    on_key_text_color: 0xfffaf5
+    on_key_symbol_color: 0xfffaf5
+    hilited_key_back_color: 0xf0d9c3
+    hilited_key_text_color: 0x513c32
+    hilited_key_symbol_color: 0x97532f
+    hilited_off_key_back_color: 0xe5c2a4
+    hilited_off_key_text_color: 0x513c32
+    hilited_off_key_symbol_color: 0x97532f
+    hilited_on_key_back_color: 0x97532f
+    hilited_on_key_text_color: 0xfffaf5
+    hilited_on_key_symbol_color: 0xfffaf5
+    hilited_candidate_back_color: 0xf0d9c3
+    hilited_candidate_text_color: 0x97532f
+    hilited_comment_text_color: 0x97532f
+    hilited_back_color: 0xf0d9c3
+    hilited_text_color: 0x97532f
+    preview_back_color: 0x513c32
+    preview_text_color: 0xfffaf5
+    shadow_color: 0x000000
+
+  keywords_apricot_dark:
+    name: 暖杏 · 夜
+    author: KeyWords IME contributors
+    light_scheme: keywords_apricot
+    back_color: 0x2b221e
+    root_background: 0x2b221e
+    keyboard_back_color: 0x231c19
+    candidate_background: 0x2b221e
+    candidate_border_color: 0x584437
+    candidate_separator_color: 0x584437
+    border_color: 0x584437
+    candidate_text_color: 0xf6e9df
+    comment_text_color: 0xd1b5a0
+    label_color: 0xd1b5a0
+    text_color: 0xf6e9df
+    text_back_color: 0x2b221e
+    key_back_color: 0x3b2e28
+    key_border_color: 0x584437
+    key_shadow_color: 0x66000000
+    key_highlight_color: 0x18ffffff
+    key_text_color: 0xf6e9df
+    key_symbol_color: 0xa58974
+    off_key_back_color: 0x62422f
+    off_key_text_color: 0xf6e9df
+    off_key_symbol_color: 0xa58974
+    toolbar_icon_color: 0xd1b5a0
+    hilited_toolbar_icon_color: 0xf2c59e
+    on_key_back_color: 0xecc095
+    on_key_text_color: 0x3a271d
+    on_key_symbol_color: 0x3a271d
+    hilited_key_back_color: 0x62422f
+    hilited_key_text_color: 0xf6e9df
+    hilited_key_symbol_color: 0xf2c59e
+    hilited_off_key_back_color: 0x78503a
+    hilited_off_key_text_color: 0xf6e9df
+    hilited_off_key_symbol_color: 0xf2c59e
+    hilited_on_key_back_color: 0xf2c59e
+    hilited_on_key_text_color: 0x3a271d
+    hilited_on_key_symbol_color: 0x3a271d
+    hilited_candidate_back_color: 0x62422f
+    hilited_candidate_text_color: 0xf2c59e
+    hilited_comment_text_color: 0xf2c59e
+    hilited_back_color: 0x62422f
+    hilited_text_color: 0xf2c59e
+    preview_back_color: 0xf6e9df
+    preview_text_color: 0x3b2e28
+    shadow_color: 0x000000
+
+  keywords_graphite:
+    name: 石墨
+    author: KeyWords IME contributors
+    dark_scheme: keywords_graphite_dark
+    back_color: 0xf3f4f5
+    root_background: 0xf3f4f5
+    keyboard_back_color: 0xe3e5e7
+    candidate_background: 0xf3f4f5
+    candidate_border_color: 0xd0d3d6
+    candidate_separator_color: 0xd0d3d6
+    border_color: 0xd0d3d6
+    candidate_text_color: 0x292d31
+    comment_text_color: 0x606870
+    label_color: 0x606870
+    text_color: 0x292d31
+    text_back_color: 0xf3f4f5
+    key_back_color: 0xffffff
+    key_border_color: 0xd0d3d6
+    key_shadow_color: 0x18000000
+    key_highlight_color: 0x66ffffff
+    key_text_color: 0x292d31
+    key_symbol_color: 0x8b939b
+    off_key_back_color: 0xd7dde2
+    off_key_text_color: 0x292d31
+    off_key_symbol_color: 0x8b939b
+    toolbar_icon_color: 0x606870
+    hilited_toolbar_icon_color: 0x263e50
+    on_key_back_color: 0x414d58
+    on_key_text_color: 0xffffff
+    on_key_symbol_color: 0xffffff
+    hilited_key_back_color: 0xd7dde2
+    hilited_key_text_color: 0x292d31
+    hilited_key_symbol_color: 0x263e50
+    hilited_off_key_back_color: 0xc5cdd4
+    hilited_off_key_text_color: 0x292d31
+    hilited_off_key_symbol_color: 0x263e50
+    hilited_on_key_back_color: 0x263e50
+    hilited_on_key_text_color: 0xffffff
+    hilited_on_key_symbol_color: 0xffffff
+    hilited_candidate_back_color: 0xd7dde2
+    hilited_candidate_text_color: 0x263e50
+    hilited_comment_text_color: 0x263e50
+    hilited_back_color: 0xd7dde2
+    hilited_text_color: 0x263e50
+    preview_back_color: 0x292d31
+    preview_text_color: 0xffffff
+    shadow_color: 0x000000
+
+  keywords_graphite_dark:
+    name: 石墨 · 夜
+    author: KeyWords IME contributors
+    light_scheme: keywords_graphite
+    back_color: 0x202326
+    root_background: 0x202326
+    keyboard_back_color: 0x191c1f
+    candidate_background: 0x202326
+    candidate_border_color: 0x474e55
+    candidate_separator_color: 0x474e55
+    border_color: 0x474e55
+    candidate_text_color: 0xf0f2f4
+    comment_text_color: 0xb6bec6
+    label_color: 0xb6bec6
+    text_color: 0xf0f2f4
+    text_back_color: 0x202326
+    key_back_color: 0x30353a
+    key_border_color: 0x474e55
+    key_shadow_color: 0x66000000
+    key_highlight_color: 0x18ffffff
+    key_text_color: 0xf0f2f4
+    key_symbol_color: 0x8e99a3
+    off_key_back_color: 0x414b55
+    off_key_text_color: 0xf0f2f4
+    off_key_symbol_color: 0x8e99a3
+    toolbar_icon_color: 0xb6bec6
+    hilited_toolbar_icon_color: 0xd2e2ef
+    on_key_back_color: 0xb9cad9
+    on_key_text_color: 0x222e38
+    on_key_symbol_color: 0x222e38
+    hilited_key_back_color: 0x414b55
+    hilited_key_text_color: 0xf0f2f4
+    hilited_key_symbol_color: 0xd2e2ef
+    hilited_off_key_back_color: 0x55616d
+    hilited_off_key_text_color: 0xf0f2f4
+    hilited_off_key_symbol_color: 0xd2e2ef
+    hilited_on_key_back_color: 0xd2e2ef
+    hilited_on_key_text_color: 0x222e38
+    hilited_on_key_symbol_color: 0x222e38
+    hilited_candidate_back_color: 0x414b55
+    hilited_candidate_text_color: 0xd2e2ef
+    hilited_comment_text_color: 0xd2e2ef
+    hilited_back_color: 0x414b55
+    hilited_text_color: 0xd2e2ef
+    preview_back_color: 0xf0f2f4
+    preview_text_color: 0x30353a
+    shadow_color: 0x000000
+  # 自定义主题（毛玻璃）的底色。必须在 preset_color_schemes 下：
+  # Theme.kt 只从这个键解析配色方案，放在 preset_keyboards 里就等于不存在，
+  # ColorManager.setColorScheme 找不到它，CustomAppearance 的整层叠加就永远不生效。
+  keywords_frost:
+    name: 毛玻璃
+    author: KeyWords IME contributors
+    dark_scheme: keywords_frost_dark
+    back_color: 0x66F5F5F7
+    root_background: 0x66F5F5F7
+    keyboard_back_color: 0x59F5F5F7
+    candidate_background: 0x80FFFFFF
+    candidate_border_color: 0x26FFFFFF
+    candidate_separator_color: 0x1FFFFFFF
+    border_color: 0x1FFFFFFF
+    candidate_text_color: 0xE61D1D1F
+    comment_text_color: 0xB31D1D1F
+    label_color: 0xB31D1D1F
+    text_color: 0xE61D1D1F
+    # 原来是 0x00000000：深色拼音文字直接叠在宿主的深色输入框上，完全看不见。
+    # 毛玻璃要透的是背景图，不是拼音气泡，所以这里给一层白色磨砂。
+    text_back_color: 0xB3FFFFFF
+    key_back_color: 0xB3FFFFFF
+    key_border_color: 0x26FFFFFF
+    key_shadow_color: 0x14000000
+    key_highlight_color: 0x33FFFFFF
+    key_text_color: 0xE61D1D1F
+    key_symbol_color: 0x991D1D1F
+    off_key_back_color: 0x80EBEBEE
+    off_key_text_color: 0xE61D1D1F
+    off_key_symbol_color: 0x991D1D1F
+    toolbar_icon_color: 0xB31D1D1F
+    hilited_toolbar_icon_color: 0xFF1D1D1F
+    on_key_back_color: 0xE61D1D1F
+    on_key_text_color: 0xFFFFFFFF
+    on_key_symbol_color: 0xFFFFFFFF
+    hilited_key_back_color: 0xCCFFFFFF
+    hilited_key_text_color: 0xFF1D1D1F
+    hilited_key_symbol_color: 0xFF1D1D1F
+    hilited_off_key_back_color: 0x99FFFFFF
+    hilited_off_key_text_color: 0xFF1D1D1F
+    # 以下键原先全部缺省，靠 ColorManager 的兜底链回落到 back_color / text_color，
+    # 结果是「当前候选」和「未选中候选」长得一样、长按预览没有底色、光标段没有高亮。
+    # 半透明白纱是选中态在磨砂上唯一读得出来的方式，所以逐项写死。
+    hilited_on_key_back_color: 0xFFFFFFFF
+    hilited_on_key_text_color: 0xFF1D1D1F
+    hilited_on_key_symbol_color: 0xFF1D1D1F
+    hilited_candidate_back_color: 0x40FFFFFF
+    hilited_candidate_text_color: 0xFF1D1D1F
+    hilited_comment_text_color: 0xFF1D1D1F
+    hilited_back_color: 0x40FFFFFF
+    hilited_text_color: 0xFF1D1D1F
+    preview_back_color: 0xE61D1D1F
+    preview_text_color: 0xFFFFFFFF
+    shadow_color: 0x000000
+
+  # 毛玻璃的夜间对应方案：磨砂结构不变，白纱换成暗纱，文字换成浅色。
+  keywords_frost_dark:
+    name: 毛玻璃 · 夜
+    author: KeyWords IME contributors
+    light_scheme: keywords_frost
+    back_color: 0x661D1D1F
+    root_background: 0x661D1D1F
+    keyboard_back_color: 0x591D1D1F
+    candidate_background: 0x801D1D1F
+    candidate_border_color: 0x26FFFFFF
+    candidate_separator_color: 0x1FFFFFFF
+    border_color: 0x1FFFFFFF
+    candidate_text_color: 0xE6F5F5F7
+    comment_text_color: 0xB3F5F5F7
+    label_color: 0xB3F5F5F7
+    text_color: 0xE6F5F5F7
+    text_back_color: 0xB31D1D1F
+    key_back_color: 0x33FFFFFF
+    key_border_color: 0x26FFFFFF
+    key_shadow_color: 0x14000000
+    key_highlight_color: 0x33FFFFFF
+    key_text_color: 0xE6F5F5F7
+    key_symbol_color: 0x99F5F5F7
+    off_key_back_color: 0x4DFFFFFF
+    off_key_text_color: 0xE6F5F5F7
+    off_key_symbol_color: 0x99F5F5F7
+    toolbar_icon_color: 0xB3F5F5F7
+    hilited_toolbar_icon_color: 0xFFFFFFFF
+    on_key_back_color: 0xE6F5F5F7
+    on_key_text_color: 0xFF1D1D1F
+    on_key_symbol_color: 0xFF1D1D1F
+    hilited_key_back_color: 0x4DFFFFFF
+    hilited_key_text_color: 0xFFFFFFFF
+    hilited_key_symbol_color: 0xFFFFFFFF
+    hilited_off_key_back_color: 0x59FFFFFF
+    hilited_off_key_text_color: 0xFFFFFFFF
+    hilited_on_key_back_color: 0xFFFFFFFF
+    hilited_on_key_text_color: 0xFF1D1D1F
+    hilited_on_key_symbol_color: 0xFF1D1D1F
+    hilited_candidate_back_color: 0x40FFFFFF
+    hilited_candidate_text_color: 0xFFFFFFFF
+    hilited_comment_text_color: 0xFFFFFFFF
+    hilited_back_color: 0x40FFFFFF
+    hilited_text_color: 0xFFFFFFFF
+    preview_back_color: 0xE6F5F5F7
+    preview_text_color: 0xFF1D1D1F
+    shadow_color: 0x000000
+
+
+preset_keyboards:
+  qwerty:
+    import_preset: default
+  default:
+    name: 键词 26 键
+    author: KeyWords IME contributors
+    ascii_mode: 0
+    reset_ascii_mode: true
+    ascii_keyboard: keywords_english
+    lock: true
+    label_transform: uppercase
+    width: 10
+    height: 50
+    keys:
+      - {click: q, label_symbol: "1", swipe_up: "1"}
+      - {click: w, label_symbol: "2", swipe_up: "2"}
+      - {click: e, label_symbol: "3", swipe_up: "3"}
+      - {click: r, label_symbol: "4", swipe_up: "4"}
+      - {click: t, label_symbol: "5", swipe_up: "5"}
+      - {click: y, label_symbol: "6", swipe_up: "6"}
+      - {click: u, label_symbol: "7", swipe_up: "7"}
+      - {click: i, label_symbol: "8", swipe_up: "8"}
+      - {click: o, label_symbol: "9", swipe_up: "9"}
+      - {click: p, label_symbol: "0", swipe_up: "0"}
+      - {width: 5}
+      - {click: a, label_symbol: "~", swipe_up: "~"}
+      - {click: s, label_symbol: "!", swipe_up: "!"}
+      - {click: d, label_symbol: "@", swipe_up: "@"}
+      - {click: f, label_symbol: "#", swipe_up: "#"}
+      - {click: g, label_symbol: "%", swipe_up: "%"}
+      - {click: h, label_symbol: "“", swipe_up: "“"}
+      - {click: j, label_symbol: "”", swipe_up: "”"}
+      - {click: k, label_symbol: "*", swipe_up: "*"}
+      - {click: l, label_symbol: "?", swipe_up: "?"}
+      - {width: 5}
+      - {click: Shift_L, long_click: Shift_L, label_symbol: "\u200B", width: 15, key_text_size: 22}
+      - {click: z, label_symbol: "(", swipe_up: "("}
+      - {click: x, label_symbol: ")", swipe_up: ")"}
+      - {click: c, label_symbol: "-", swipe_up: "-"}
+      - {click: v, label_symbol: "_", swipe_up: "_"}
+      - {click: b, label_symbol: ":", swipe_up: ":"}
+      - {click: n, label_symbol: ";", swipe_up: ";"}
+      - {click: m, label_symbol: "、", swipe_up: "、"}
+      - {click: BackSpace, width: 15, key_text_size: 22}
+      - {click: KeyWordsSymbols, width: 15.5, key_text_size: 16}
+      - {click: KeyWordsNumber, width: 11.5}
+      - {click: ",", label: "，", width: 10, key_text_offset_y: -3}
+      - {click: KeyWordsSpace, width: 26, key_text_size: 28}
+      - {click: ".", label: "。", width: 10, key_text_offset_y: -1}
+      - {click: Mode_switch, width: 11.5}
+      - {click: KeyWordsReturn, width: 15.5, key_text_size: 18, key_back_color: on_key_back_color, key_text_color: on_key_text_color}
+
+  keywords_english:
+    __include: keywords.trime:/preset_keyboards/default
+    name: 键词英文
+    ascii_mode: 1
+    reset_ascii_mode: true
+    lock: false
+
+  haohao_pinyin_9:
+    name: 键词拼音九键
+    author: KeyWords IME contributors
+    ascii_mode: 0
+    reset_ascii_mode: true
+    ascii_keyboard: keywords_english
+    lock: true
+    key_layout: nine_key
+    key_cap_height: 0
+    vertical_gap: 4
+    width: 22
+    columns: 5
+    height: 50
+    keys:
+      - {click: ',', label: '，', width: 17, key_back_color: off_key_back_color}
+      - {click: '.', label: '。', width: 17, key_back_color: off_key_back_color}
+      - {click: '?', width: 17, key_back_color: off_key_back_color}
+      - {click: '!', width: 17, key_back_color: off_key_back_color}
+      - {click: KeyWordsNineSplit, label_symbol: '1', long_click: '1', key_text_size: 20, key_symbol_color: comment_text_color}
+      - {click: '2', label: ABC, label_symbol: '2', key_text_size: 22, key_symbol_color: comment_text_color}
+      - {click: '3', label: DEF, label_symbol: '3', key_text_size: 22, key_symbol_color: comment_text_color}
+      - {click: BackSpace, width: 17, key_text_size: 22}
+      - {click: '4', label: GHI, label_symbol: '4', key_text_size: 22, key_symbol_color: comment_text_color}
+      - {click: '5', label: JKL, label_symbol: '5', key_text_size: 22, key_symbol_color: comment_text_color}
+      - {click: '6', label: MNO, label_symbol: '6', key_text_size: 22, key_symbol_color: comment_text_color}
+      - {click: KeyWordsNineClear, width: 17, key_text_size: 18}
+      - {click: '7', label: PQRS, label_symbol: '7', key_text_size: 22, key_symbol_color: comment_text_color}
+      - {click: '8', label: TUV, label_symbol: '8', key_text_size: 22, key_symbol_color: comment_text_color}
+      - {click: '9', label: WXYZ, label_symbol: '9', key_text_size: 22, key_symbol_color: comment_text_color}
+      - {click: '0', width: 17, key_back_color: off_key_back_color, key_text_size: 22}
+      - {click: KeyWordsSymbols, width: 17, key_text_size: 16}
+      - {click: KeyWordsNumber, key_text_size: 20}
+      - {click: KeyWordsSpace, key_text_size: 28}
+      - {click: Mode_switch, key_text_size: 18}
+      - {click: KeyWordsReturn, width: 17, key_text_size: 18, key_back_color: on_key_back_color, key_text_color: on_key_text_color}
+
+  number:
+    name: 键词数字
+    author: KeyWords IME contributors
+    ascii_mode: 1
+    reset_ascii_mode: false
+    key_layout: telephone
+    key_cap_height: 0
+    vertical_gap: 4
+    width: 22
+    columns: 5
+    height: 50
+    keys:
+      # 前四键共享连续符号栏；其后为三行数字及右侧功能键，最后一行固定五键。
+      - {click: "%", width: 17, key_back_color: off_key_back_color}
+      - {click: "/", width: 17, key_back_color: off_key_back_color}
+      - {click: "-", width: 17, key_back_color: off_key_back_color}
+      - {click: "+", width: 17, key_back_color: off_key_back_color}
+      - {click: "1", key_text_size: 22}
+      - {click: "2", key_text_size: 22}
+      - {click: "3", key_text_size: 22}
+      - {click: BackSpace, width: 17, key_text_size: 22}
+      - {click: "4", key_text_size: 22}
+      - {click: "5", key_text_size: 22}
+      - {click: "6", key_text_size: 22}
+      - {click: ".", width: 17, key_back_color: off_key_back_color}
+      - {click: "7", key_text_size: 22}
+      - {click: "8", key_text_size: 22}
+      - {click: "9", key_text_size: 22}
+      - {click: "@", width: 17, key_back_color: off_key_back_color}
+      - {click: KeyWordsNumberSymbols, width: 17, key_text_size: 16}
+      - {click: KeyWordsNumberBack, key_text_size: 16}
+      - {click: "0", key_text_size: 22}
+      - {click: KeyWordsNumberSpace, key_text_size: 22, key_back_color: off_key_back_color}
+      - {click: KeyWordsReturn, width: 17, key_text_size: 18, key_back_color: on_key_back_color, key_text_color: on_key_text_color}
+
+  number_symbols:
+    name: 键词数字符号
+    author: KeyWords IME contributors
+    ascii_mode: 1
+    reset_ascii_mode: false
+    width: 10
+    height: 50
+    keys:
+      - {click: "1"}
+      - {click: "2"}
+      - {click: "3"}
+      - {click: "4"}
+      - {click: "5"}
+      - {click: "6"}
+      - {click: "7"}
+      - {click: "8"}
+      - {click: "9"}
+      - {click: "0"}
+      - {click: "+"}
+      - {click: "-"}
+      - {click: "*"}
+      - {click: "/"}
+      - {click: "="}
+      - {click: "%"}
+      - {click: "￥"}
+      - {click: "$"}
+      - {click: "@"}
+      - {click: "#"}
+      - {click: "("}
+      - {click: ")"}
+      - {click: "["}
+      - {click: "]"}
+      - {click: "{"}
+      - {click: "}"}
+      - {click: ":"}
+      - {click: "."}
+      - {click: BackSpace, width: 20}
+      - {click: KeyWordsLetters, width: 20}
+      - {click: KeyWordsNumber, width: 20}
+      - {click: KeyWordsSpace, width: 40}
+      - {click: KeyWordsReturn, width: 20, key_text_size: 18, key_back_color: on_key_back_color, key_text_color: on_key_text_color}
+
+  symbols:
+    name: 键词符号
+    author: KeyWords IME contributors
+    ascii_mode: 0
+    reset_ascii_mode: false
+    width: 10
+    height: 50
+    keys:
+      - {click: "，"}
+      - {click: "。"}
+      - {click: "？"}
+      - {click: "！"}
+      - {click: "、"}
+      - {click: "；"}
+      - {click: "："}
+      - {click: "“"}
+      - {click: "”"}
+      - {click: "·"}
+      - {click: "（"}
+      - {click: "）"}
+      - {click: "【"}
+      - {click: "】"}
+      - {click: "《"}
+      - {click: "》"}
+      - {click: "￥"}
+      - {click: "%"}
+      - {click: "……"}
+      - {click: "——"}
+      - {click: "@"}
+      - {click: "#"}
+      - {click: "&"}
+      - {click: "*"}
+      - {click: "+"}
+      - {click: "-"}
+      - {click: "="}
+      - {click: "/"}
+      - {click: BackSpace, width: 20}
+      - {click: KeyWordsLetters, width: 20}
+      - {click: KeyWordsNumber, width: 20}
+      - {click: KeyWordsSpace, width: 40}
+      - {click: KeyWordsReturn, width: 20}
+

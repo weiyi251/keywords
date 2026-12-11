@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentences_save">收藏句子</string>
+    <string name="sentences_saved">已收藏到句子本</string>
+    <string name="sentences_save_failed">未能保存：请确认译文有效，且中文不超过200字、英文不超过2000字符</string>
+    <string name="sentences_close">收起</string>
+    <string name="learning_other_meanings">更多词义</string>
+    <string name="learning_examples">用法例句</string>
+    <string name="learning_forms">词形变化</string>
+    <string name="learning_expand">展开全部释义</string>
+    <string name="learning_missing">暂未收录</string>
+    <string name="learning_english_definitions">英文释义</string>
+    <string name="learning_slow_short">慢速</string>
+</resources>

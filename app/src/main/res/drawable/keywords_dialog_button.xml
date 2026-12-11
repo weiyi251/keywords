@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  弹窗次要按钮（取消）：灰胶囊。
+  用状态选择器区分按下态——纯色背景的 TextView 不设这个，按下去没有任何反馈，
+  点起来像「没反应」。
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/keywords_segment_border" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/keywords_segment_surface" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+</selector>

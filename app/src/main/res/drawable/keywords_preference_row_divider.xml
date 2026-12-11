@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  组内行与行之间的分隔线（2026-11-15 一卡一组）。
+  由 PaddingPreferenceFragment 的 ItemDecoration 画在行的底部，左右各缩进 16dp 与文字对齐。
+  这里只是把「线」定义成一个 1dp 高的形状，不掺任何定位逻辑。
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/keywords_divider" />
+</shape>

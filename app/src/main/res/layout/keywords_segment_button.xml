@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  轨道上的单个分段项（2026-11-15 加）：模板供代码 inflate，
+  样式内容与 fragment_main.xml 里手写的三个 height_* 按钮保持一致。
+
+  layout_weight 写在模板里而不是调用处：轨道里每一项都等宽，
+  这正是分段控件的定义，调用处再重设一次只会多一处可能对不上的地方。
+-->
+<androidx.appcompat.widget.AppCompatButton xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.KeyWords.SegmentItem"
+    android:layout_width="0dp"
+    android:layout_height="48dp"
+    android:layout_weight="1"
+    android:textSize="14sp" />

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  页内滑杆的轨道（2026-11-15 加）。
+
+  三层用 layer-list 叠：底槽（浅灰圆角）→ 已走过部分（强调色）→ 剩下的不动，
+  由 clip 控制「已走过」画多长。不用 `<scale>` 是因为它按百分比缩放整张位图，
+  圆角会被拉成椭圆；clip 按像素裁切，两端圆角始终是正圆。
+
+  颜色一律走 @color 引用：深色模式由 values-night/colors.xml 换值，
+  这里不写死任何色值，也就不需要第二份 drawable。
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape>
+            <solid android:color="@color/keywords_segment_surface" />
+            <corners android:radius="3dp" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape>
+                <solid android:color="@color/keywords_slider_progress" />
+                <corners android:radius="3dp" />
+            </shape>
+        </clip>
+    </item>
+</layer-list>

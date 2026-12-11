@@ -1,0 +1,11 @@
+{
+    "uniqueId": "hanzilookupjs/mmah-data",
+    "artifactVersion": "2026-10-25",
+    "description": "Substroke template data for 9,507 Chinese characters (handwriting/mmah.json), derived from Make Me a Hanzi graphics.txt and ultimately from Arphic kai fonts. Redistributed under the Arphic Public License (full text in licenses/arphic-public-license.json).",
+    "name": "HanziLookup MMAH data (Make Me a Hanzi / Arphic)",
+    "website": "https://github.com/gugray/HanziLookupJS",
+    "tag": "data",
+    "licenses": [
+        "Arphic-Public-License"
+    ]
+}
