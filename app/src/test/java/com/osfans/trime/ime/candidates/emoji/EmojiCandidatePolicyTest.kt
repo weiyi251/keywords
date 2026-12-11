@@ -133,4 +133,10 @@ class EmojiCandidatePolicyTest :
             result.map { it.emoji } shouldBe listOf("😂")
             result.single().afterIndex shouldBe 1
         }
+
+        test("每词上限必须够大，否则设置调到 3 也只出表里第一个") {
+            // 2026-12-12：曾经是 1，设置调到 3 时「哭」只显示 😢，😭/😿 永远出不来。
+            // 上限必须等于设置项最大值（3），用户调多少就能出多少（整栏上限仍由 maxTotal 管）。
+            EMOJI_MAX_PER_WORD shouldBe 3
+        }
     })
