@@ -5,9 +5,9 @@
 
 package com.osfans.trime.ime.keywords
 
-import android.app.AlertDialog
 import android.content.res.ColorStateList
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.text.TextUtils
 import android.util.TypedValue
@@ -47,6 +47,7 @@ import com.osfans.trime.ime.candidates.bilingual.BILINGUAL_TRANSLATION_DELAY_MAX
 import com.osfans.trime.ime.core.TrimeInputMethodService
 import com.osfans.trime.ime.keyboard.CommonKeyboardActionListener
 import com.osfans.trime.ime.window.BoardWindow
+import com.osfans.trime.ui.main.AppDialog
 import com.osfans.trime.util.InputMethodUtils
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -323,27 +324,35 @@ class KeyWordsToolboxWindow :
     private fun showToolbarSettings() {
         val pref = AppPrefs.defaultInstance().internal.toolbarActions
         val editor = ToolbarEditorView(context, pref.getValue(), ::toolbarLabel) { pref.setValue(it) }
-        service.showDialog(
-            AlertDialog.Builder(context)
-                .setTitle(R.string.keywords_customize_toolbar)
-                .setView(ScrollView(context).apply { addView(editor) })
-                .setNeutralButton(R.string.keywords_toolbar_reset, null)
-                .setPositiveButton(R.string.ok, null).create().apply {
-                    setOnShowListener { getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { editor.reset() } }
+        val dialog = AppDialog.build(context, context.getString(R.string.keywords_customize_toolbar)) { dialog ->
+            dialog.content.addView(
+                ScrollView(context).apply {
+                    isFillViewport = true
+                    addView(editor)
                 },
-        )
+                android.view.ViewGroup.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    context.dp(340),
+                ),
+            )
+            dialog.onReset(R.string.keywords_toolbar_reset) { editor.reset() }
+            dialog.onPositive()
+        }
+        service.showDialog(dialog)
     }
 
     private fun showQuickSettings() {
         val prefs = AppPrefs.defaultInstance()
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(8), dp(20), dp(8))
+            setPadding(0, dp(4), 0, dp(4))
         }
         fun toggle(label: Int, value: Boolean, save: (Boolean) -> Unit) {
             content.addView(
                 Switch(context).apply {
                     setText(label)
+                    textSize = 15f
+                    setTextColor(context.styledColor(android.R.attr.textColorPrimary))
                     minHeight = dp(48)
                     isChecked = value
                     setOnCheckedChangeListener { _, checked -> save(checked) }
@@ -352,7 +361,10 @@ class KeyWordsToolboxWindow :
         }
         toggle(R.string.bilingual_candidate_phonetic, prefs.candidates.bilingualPhonetic.getValue()) { prefs.candidates.bilingualPhonetic.setValue(it) }
         fun delayControl(label: Int, value: Int, maxValue: Int, save: (Int) -> Unit) {
-            val title = TextView(context).apply { setTextColor(context.styledColor(android.R.attr.textColorPrimary)) }
+            val title = TextView(context).apply {
+                textSize = 15f
+                setTextColor(context.styledColor(android.R.attr.textColorPrimary))
+            }
             fun update(value: Int) {
                 title.text = "${context.getString(label)} · $value ms"
             }
@@ -381,10 +393,17 @@ class KeyWordsToolboxWindow :
         content.addView(
             TextView(context).apply {
                 setText(R.string.cloud_candidate_translation_delay_summary)
+                textSize = 13f
+                setTextColor(context.styledColor(android.R.attr.textColorSecondary))
+            },
+        )
+        content.addView(
+            TextView(context).apply {
+                setText(R.string.one_hand_mode)
+                textSize = 15f
                 setTextColor(context.styledColor(android.R.attr.textColorPrimary))
             },
         )
-        content.addView(TextView(context).apply { setText(R.string.one_hand_mode) })
         content.addView(
             RadioGroup(context).apply {
                 orientation = RadioGroup.VERTICAL
@@ -393,6 +412,8 @@ class KeyWordsToolboxWindow :
                         RadioButton(context).apply {
                             id = View.generateViewId()
                             setText(mode.stringRes)
+                            textSize = 15f
+                            setTextColor(context.styledColor(android.R.attr.textColorPrimary))
                             minHeight = dp(48)
                             isChecked = prefs.keyboard.oneHandMode.getValue() == mode
                             setOnClickListener { prefs.keyboard.oneHandMode.setValue(mode) }
@@ -401,15 +422,32 @@ class KeyWordsToolboxWindow :
                 }
             },
         )
-        service.showDialog(
-            AlertDialog.Builder(context)
-                .setTitle(R.string.keywords_quick_settings)
-                .setView(ScrollView(context).apply { addView(content) })
-                .setNeutralButton(R.string.virtual_keyboard) { _, _ ->
-                    actionListener.listener.onAction(KeyActionManager.getAction("KeyWordsKeyboardMenu"))
-                }
-                .setPositiveButton(R.string.ok, null).create(),
-        )
+        val dialog = AppDialog.build(context, context.getString(R.string.keywords_quick_settings)) { dialog ->
+            content.addView(
+                TextView(context).apply {
+                    setText(R.string.virtual_keyboard)
+                    textSize = 15f
+                    gravity = Gravity.CENTER
+                    minHeight = dp(48)
+                    setTextColor(context.styledColor(android.R.attr.textColorPrimary))
+                    setBackgroundResource(android.R.drawable.list_selector_background)
+                    setOnClickListener {
+                        dialog.dismiss()
+                        actionListener.listener.onAction(KeyActionManager.getAction("KeyWordsKeyboardMenu"))
+                    }
+                },
+                LinearLayout.LayoutParams(-1, -2),
+            )
+            dialog.content.addView(
+                ScrollView(context).apply { addView(content) },
+                android.view.ViewGroup.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    context.dp(360),
+                ),
+            )
+            dialog.onPositive()
+        }
+        service.showDialog(dialog)
     }
 
     private fun currentTranslationFailure(): CloudTranslationResult.Failure.Kind? = runCatching {
@@ -507,12 +545,18 @@ internal class ToolbarEditorView(
     private val save: (String) -> Unit,
 ) : LinearLayout(context) {
     private val selected = resolveKeyWordsToolbarActions(saved).toMutableList()
-    private val status = TextView(context).apply { setText(R.string.product_toolbar_hint) }
+    private val status =
+        TextView(context).apply {
+            setText(R.string.product_toolbar_hint)
+            textSize = 13f
+            setTextColor(context.getColor(R.color.keywords_cocoa_secondary))
+            setPadding(0, 0, 0, dp(8))
+        }
     private val rows = LinearLayout(context).apply { orientation = VERTICAL }
 
     init {
         orientation = VERTICAL
-        setPadding(dp(20), dp(8), dp(20), dp(8))
+        setPadding(0, dp(2), 0, dp(2))
         addView(status, LayoutParams(-1, -2))
         addView(rows, LayoutParams(-1, -2))
         render()
@@ -533,50 +577,70 @@ internal class ToolbarEditorView(
     private fun render() {
         rows.removeAllViews()
         status.setText(R.string.product_toolbar_hint)
+        status.setTextColor(context.getColor(R.color.keywords_cocoa_secondary))
         (selected + KEYWORDS_TOOLBAR_ACTIONS.filterNot { it in selected }).forEach { action ->
-            rows.addView(
+            val index = selected.indexOf(action)
+            val isSelected = index >= 0
+            val row =
                 LinearLayout(context).apply {
                     gravity = Gravity.CENTER_VERTICAL
                     minimumHeight = dp(48)
-                    addView(
-                        CheckBox(context).apply {
-                            text = label(action)
-                            minHeight = dp(48)
-                            isChecked = action in selected
-                            setOnCheckedChangeListener { button, checked ->
-                                if (checked && selected.size == 3) {
-                                    render()
-                                    status.setText(R.string.product_toolbar_limit)
-                                    announceForAccessibility(context.getString(R.string.product_toolbar_limit))
-                                } else {
-                                    if (checked) selected.add(action) else selected.remove(action)
-                                    persist()
-                                }
+                    setPadding(dp(8), 0, dp(2), 0)
+                    if (isSelected) {
+                        background =
+                            GradientDrawable().apply {
+                                cornerRadius = dp(12).toFloat()
+                                setColor(context.getColor(R.color.keywords_segment_surface))
                             }
-                        },
-                        LayoutParams(0, -2, 1f),
-                    )
-                    for (delta in listOf(-1, 1)) {
-                        val index = selected.indexOf(action)
-                        addView(
-                            ImageButton(context).apply {
-                                setImageResource(R.drawable.ic_baseline_arrow_drop_down_24)
-                                rotation = if (delta < 0) 180f else 0f
-                                imageTintList = ColorStateList.valueOf(context.styledColor(android.R.attr.textColorPrimary))
-                                setBackgroundResource(android.R.drawable.list_selector_background)
-                                contentDescription = context.getString(if (delta < 0) R.string.product_move_before else R.string.product_move_after, label(action))
-                                isEnabled = index >= 0 && index + delta in selected.indices
-                                alpha = if (isEnabled) 1f else 0.25f
-                                setOnClickListener {
-                                    java.util.Collections.swap(selected, index, index + delta)
-                                    persist()
-                                }
-                            },
-                            LayoutParams(dp(48), dp(48)),
-                        )
+                    }
+                }
+            row.addView(
+                CheckBox(context).apply {
+                    text = if (isSelected) "${index + 1}. ${label(action)}" else label(action)
+                    textSize = 15f
+                    setTextColor(context.getColor(R.color.keywords_cocoa))
+                    buttonTintList = ColorStateList.valueOf(context.getColor(R.color.keywords_honey))
+                    minHeight = dp(48)
+                    isChecked = isSelected
+                    setOnCheckedChangeListener { _, checked ->
+                        if (checked && selected.size == 3) {
+                            render()
+                            status.setText(R.string.product_toolbar_limit)
+                            status.setTextColor(context.getColor(R.color.keywords_wordbook_highlight_3))
+                            announceForAccessibility(context.getString(R.string.product_toolbar_limit))
+                        } else {
+                            if (checked) selected.add(action) else selected.remove(action)
+                            persist()
+                        }
                     }
                 },
-                LayoutParams(-1, -2),
+                LayoutParams(0, -2, 1f),
+            )
+            if (isSelected) {
+                for (delta in listOf(-1, 1)) {
+                    row.addView(
+                        ImageButton(context).apply {
+                            setImageResource(R.drawable.ic_baseline_arrow_drop_down_24)
+                            rotation = if (delta < 0) 180f else 0f
+                            imageTintList = ColorStateList.valueOf(context.getColor(R.color.keywords_cocoa))
+                            setBackgroundResource(android.R.drawable.list_selector_background)
+                            contentDescription = context.getString(if (delta < 0) R.string.product_move_before else R.string.product_move_after, label(action))
+                            isEnabled = index + delta in selected.indices
+                            alpha = if (isEnabled) 1f else 0.25f
+                            setOnClickListener {
+                                java.util.Collections.swap(selected, index, index + delta)
+                                persist()
+                            }
+                        },
+                        LayoutParams(dp(34), dp(40)),
+                    )
+                }
+            } else {
+                row.addView(View(context), LayoutParams(dp(68), 1))
+            }
+            rows.addView(
+                row,
+                LayoutParams(-1, -2).apply { bottomMargin = dp(4) },
             )
         }
     }

@@ -26,6 +26,13 @@ private val DIALOG_SURFACE = File("src/main/res/drawable/keywords_dialog_surface
 private val SEEK_BAR_PREF = File("src/main/java/com/osfans/trime/ui/main/settings/DialogSeekBarPreference.kt")
 private val COLOR_FIELD = File("src/main/java/com/osfans/trime/ui/main/ColorFieldDialog.kt")
 private val THEME_FRAGMENTS = File("src/main/java/com/osfans/trime/ui/main/ThemeFragments.kt")
+private val CLIPBOARD_WINDOW = File("src/main/java/com/osfans/trime/ime/clipboard/ClipboardWindow.kt")
+private val TOOLBOX_WINDOW = File("src/main/java/com/osfans/trime/ime/keywords/KeyWordsToolboxWindow.kt")
+private val KEY_LISTENER = File("src/main/java/com/osfans/trime/ime/keyboard/CommonKeyboardActionListener.kt")
+private val COMMON_PHRASES = File("src/main/java/com/osfans/trime/ui/main/CommonPhrasesFragment.kt")
+private val APP_DIALOG = File("src/main/java/com/osfans/trime/ui/main/AppDialog.kt")
+private val DIALOG_INPUT = File("src/main/res/drawable/keywords_dialog_input.xml")
+private val DIALOG_INPUT_HELPER = File("src/main/java/com/osfans/trime/ui/common/DialogInput.kt")
 
 class AppDialogUnificationTest :
     StringSpec({
@@ -72,5 +79,48 @@ class AppDialogUnificationTest :
             source shouldContain "R.string.default_"
             source shouldContain "onPositive"
             source shouldContain "callChangeListener"
+        }
+
+        "弹窗外壳不能用 ?attr 背景：输入法 context 解析不到会直接崩" {
+            // 2026-12-11 实测：输入法里点「＋新增分类」时 AppDialog inflate 崩在
+            // keywords_dialog.xml 的 ?attr/selectableItemBackgroundBorderless
+            // （Theme.DeviceDefault.InputMethod 没有这个 attr）。改显式 drawable 后必须锁住。
+            val layout = DIALOG_LAYOUT.readText()
+            layout shouldNotContain "?attr/"
+            layout shouldContain "@drawable/keywords_dialog_tappable"
+            // 第二个坑：androidx.appcompat.app.AlertDialog 要 AppCompat 主题，
+            // 输入法 service context 是 DeviceDefault.InputMethod，show() 时崩
+            // "You need to use a Theme.AppCompat theme"。统一用平台 AlertDialog。
+            APP_DIALOG.readText() shouldContain "import android.app.AlertDialog"
+            APP_DIALOG.readText() shouldNotContain "androidx.appcompat.app.AlertDialog"
+        }
+
+        "输入法里的弹窗也用统一外壳，不再是系统直角对话框" {
+            // 标签/分类名、工具栏、快捷设置、云翻译授权这几类弹窗原来全是系统 AlertDialog：
+            // 深灰半透明底下套一个直角白卡，跟应用内圆角卡片不是一个设计语言。
+            listOf(CLIPBOARD_WINDOW, TOOLBOX_WINDOW, KEY_LISTENER, COMMON_PHRASES).forEach { file ->
+                file.readText() shouldContain "AppDialog.build"
+                file.readText() shouldNotContain "AlertDialog.Builder"
+            }
+            // 标签/分类名要在输入框打字，弹窗顶部对齐才不会压住候选栏。
+            val clipboard = CLIPBOARD_WINDOW.readText()
+            clipboard shouldContain "topAligned = true"
+            APP_DIALOG.readText() shouldContain "Gravity.TOP"
+            APP_DIALOG.readText() shouldContain "attrs.y"
+        }
+
+        "弹窗输入框与工具栏行用紧凑样式" {
+            DIALOG_INPUT.readText() shouldContain "keywords_segment_surface"
+            DIALOG_INPUT.readText() shouldContain "keywords_honey"
+            DIALOG_INPUT_HELPER.readText() shouldContain "textSize = 16f"
+            DIALOG_INPUT_HELPER.readText() shouldContain "isSingleLine = true"
+
+            val toolbox = TOOLBOX_WINDOW.readText()
+            // 旧版 8 行各 48dp 箭头、20dp 内边距，撑满整屏；现在只给选中项排箭头，
+            // 并把弹窗内容限制在 340dp 高的滚动区里。
+            toolbox shouldContain "if (isSelected)"
+            toolbox shouldContain "LayoutParams(dp(34), dp(40))"
+            toolbox shouldContain "dp(340)"
+            toolbox shouldContain "\${index + 1}. \${label(action)}"
         }
     })

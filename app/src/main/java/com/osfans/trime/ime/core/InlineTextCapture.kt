@@ -5,9 +5,8 @@
 
 package com.osfans.trime.ime.core
 
-import android.text.InputType
 import android.widget.EditText
-import splitties.dimensions.dp
+import com.osfans.trime.ui.common.dialogTextInput
 
 /**
  * 输入法自己窗口里的输入框（例如弹在键盘上的分类名对话框）永远拿不到输入连接：
@@ -78,12 +77,7 @@ internal class InlineTextEditor(private val view: EditText) : InlineTextCapture 
  * 因此这里只负责外观，不指望系统输入法。
  */
 internal fun categoryNameEditor(context: android.content.Context, preset: String?, hint: String): Pair<EditText, InlineTextEditor> {
-    val view = EditText(context).apply {
-        inputType = InputType.TYPE_CLASS_TEXT
-        this.hint = hint
-        val padding = context.dp(16)
-        setPadding(padding, padding, padding, padding)
-    }
+    val view = dialogTextInput(context, preset, hint)
     val editor = InlineTextEditor(view)
     editor.reset(preset.orEmpty())
     return view to editor

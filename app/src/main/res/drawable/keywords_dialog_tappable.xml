@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  弹窗标题行「关闭 / 恢复默认」的可点背景。
+  不能写 ?attr/selectableItemBackgroundBorderless：输入法窗口的 context 用的是
+  Theme.DeviceDefault.InputMethod，解析不到 appcompat 的 attr， inflate 直接抛
+  UnsupportedOperationException（2026-12-11 实测装机崩溃）。这里只用显式颜色。
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/keywords_segment_surface" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
+</selector>

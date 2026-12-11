@@ -10,7 +10,6 @@ import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -18,6 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.osfans.trime.R
 import com.osfans.trime.data.db.CollectionHelper
+import com.osfans.trime.ui.common.dialogTextInput
 import com.osfans.trime.util.AppUtils
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
@@ -104,10 +104,7 @@ class CommonPhrasesFragment : Fragment() {
                                             true
                                         }
                                         menu.add(R.string.delete).setOnMenuItemClickListener {
-                                            AlertDialog.Builder(requireContext()).setMessage(R.string.ime_phrase_delete_prompt)
-                                                .setNegativeButton(R.string.cancel, null)
-                                                .setPositiveButton(R.string.delete) { _, _ -> viewLifecycleOwner.lifecycleScope.launch { CollectionHelper.delete(phrase.id) } }
-                                                .show()
+                                            confirmDelete(phrase)
                                             true
                                         }
                                         show()
@@ -125,22 +122,33 @@ class CommonPhrasesFragment : Fragment() {
 
     /** 设置标签：留空即清除。 */
     private fun promptSetLabel(phrase: com.osfans.trime.data.db.DatabaseBean) {
-        val input =
-            android.widget.EditText(requireContext()).apply {
-                setText(phrase.tag.orEmpty())
-                hint = getString(R.string.keywords_phrase_label_hint)
-                setPadding(dp(24), dp(12), dp(24), dp(12))
-            }
-        AlertDialog.Builder(requireContext())
-            .setTitle(R.string.keywords_phrase_label)
-            .setView(input)
-            .setPositiveButton(R.string.ok) { _, _ ->
+        val input = dialogTextInput(requireContext(), phrase.tag, getString(R.string.keywords_phrase_label_hint))
+        AppDialog.build(requireContext(), getString(R.string.keywords_phrase_label)) { dialog ->
+            dialog.content.addView(input)
+            dialog.onPositive {
                 viewLifecycleOwner.lifecycleScope.launch {
                     CollectionHelper.setTag(phrase.id, input.text.toString().trim().ifEmpty { null })
                 }
             }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+            dialog.onNegative()
+        }.show()
+    }
+
+    /** 删除确认：与应用内其它弹窗同一套圆角卡片，不再弹系统直角框。 */
+    private fun confirmDelete(phrase: com.osfans.trime.data.db.DatabaseBean) {
+        AppDialog.build(requireContext(), getString(R.string.delete)) { dialog ->
+            dialog.content.addView(
+                TextView(requireContext()).apply {
+                    setText(R.string.ime_phrase_delete_prompt)
+                    textSize = 15f
+                    setTextColor(ContextCompat.getColor(requireContext(), R.color.keywords_cocoa_secondary))
+                },
+            )
+            dialog.onPositive(R.string.delete) {
+                viewLifecycleOwner.lifecycleScope.launch { CollectionHelper.delete(phrase.id) }
+            }
+            dialog.onNegative()
+        }.show()
     }
 
     private fun label(res: Int) = TextView(requireContext()).apply {

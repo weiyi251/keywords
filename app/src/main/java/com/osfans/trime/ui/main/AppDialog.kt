@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 package com.osfans.trime.ui.main
 
-import android.app.Dialog
+import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
 import com.osfans.trime.R
 
 /**
@@ -35,6 +35,7 @@ internal object AppDialog {
     fun build(
         context: Context,
         title: CharSequence,
+        topAligned: Boolean = false,
         body: (AppDialogHandle) -> Unit,
     ): AlertDialog {
         val root = LayoutInflater.from(context).inflate(R.layout.keywords_dialog, FrameLayout(context), false)
@@ -61,6 +62,14 @@ internal object AppDialog {
                             (context.resources.displayMetrics.widthPixels - dp(48f)).coerceAtLeast(dp(240f)),
                             WindowManager.LayoutParams.WRAP_CONTENT,
                         )
+                        if (topAligned) {
+                            // 输入法里的「标签 / 分类名」弹窗要一边看候选词一边打字。
+                            // 默认居中会压住候选栏，改成顶部浮层，候选栏始终露出来。
+                            setGravity(Gravity.TOP or Gravity.CENTER_HORIZONTAL)
+                            val attrs = attributes
+                            attrs.y = dp(56f)
+                            attributes = attrs
+                        }
                     }
                 }
             }
@@ -88,6 +97,11 @@ internal class AppDialogHandle(
         positive.visibility = View.INVISIBLE
         negative.visibility = View.INVISIBLE
         close.setOnClickListener { dialog.dismiss() }
+    }
+
+    /** 关闭弹窗：给「点一行就关掉」的动作行用，等价于点标题行的关闭叉。 */
+    fun dismiss() {
+        dialog.dismiss()
     }
 
     /**

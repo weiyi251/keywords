@@ -8,7 +8,11 @@ package com.osfans.trime.ime.clipboard
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Typeface
+import android.view.Gravity
 import android.view.View
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.paging.LoadState
@@ -31,12 +35,14 @@ import com.osfans.trime.ime.keyboard.KeyboardWindow
 import com.osfans.trime.ime.segments.SegmentsWindow
 import com.osfans.trime.ime.window.BoardWindow
 import com.osfans.trime.ime.window.BoardWindowManager
+import com.osfans.trime.ui.main.AppDialog
 import com.osfans.trime.ui.main.ClipEditActivity
 import com.osfans.trime.util.AppUtils
 import com.osfans.trime.util.toast
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.kodein.di.instance
+import splitties.dimensions.dp
 import splitties.views.recyclerview.verticalLayoutManager
 
 class ClipboardWindow(private val initialTab: Int = 0) : BoardWindow.BarBoardWindow() {
@@ -288,10 +294,9 @@ class ClipboardWindow(private val initialTab: Int = 0) : BoardWindow.BarBoardWin
 
     private fun promptAddCategory() {
         val (editor, capture) = categoryNameEditor(context, null, context.getString(R.string.keywords_clip_category_name))
-        val dialog = AlertDialog.Builder(context)
-            .setTitle(R.string.keywords_clip_category_add)
-            .setView(editor)
-            .setPositiveButton(R.string.ok) { _, _ ->
+        val dialog = AppDialog.build(context, context.getString(R.string.keywords_clip_category_add), topAligned = true) { dialog ->
+            dialog.content.addView(editor)
+            dialog.onPositive {
                 service.lifecycleScope.launch {
                     if (ClipCategories.add(capture.text) == null) {
                         context.toast(R.string.keywords_clip_category_exists)
@@ -299,8 +304,8 @@ class ClipboardWindow(private val initialTab: Int = 0) : BoardWindow.BarBoardWin
                     refreshFilterBar()
                 }
             }
-            .setNegativeButton(R.string.cancel, null)
-            .create()
+            dialog.onNegative()
+        }
         showCategoryDialog(dialog, capture)
     }
 
@@ -312,45 +317,76 @@ class ClipboardWindow(private val initialTab: Int = 0) : BoardWindow.BarBoardWin
      */
     private fun promptSetLabel(bean: DatabaseBean) {
         val (editor, capture) = categoryNameEditor(context, bean.tag, context.getString(R.string.keywords_phrase_label_hint))
-        val dialog = AlertDialog.Builder(context)
-            .setTitle(R.string.keywords_phrase_label)
-            .setView(editor)
-            .setPositiveButton(R.string.ok) { _, _ ->
+        val dialog = AppDialog.build(context, context.getString(R.string.keywords_phrase_label), topAligned = true) { dialog ->
+            dialog.content.addView(editor)
+            dialog.onPositive {
                 service.lifecycleScope.launch {
                     CollectionHelper.setTag(bean.id, capture.text.trim().ifEmpty { null })
                     collectionBeansAdapter.refresh()
                 }
             }
-            .setNegativeButton(R.string.cancel, null)
-            .create()
+            dialog.onNegative()
+        }
         showCategoryDialog(dialog, capture)
     }
 
     /** 长按已有分类：改名或删除。 */
     private fun promptManageCategory(name: String) {
-        val options = arrayOf(
-            context.getString(R.string.keywords_clip_category_rename),
-            context.getString(R.string.keywords_clip_category_delete),
-        )
-        val dialog = AlertDialog.Builder(context)
-            .setTitle(name)
-            .setItems(options) { _, which ->
-                if (which == 0) {
-                    promptRenameCategory(name)
-                } else {
-                    promptDeleteCategory(name)
+        val dialog = AppDialog.build(context, name) { dialog ->
+            val body =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
                 }
-            }
-            .create()
+            body.addView(
+                dialogActionRow(R.string.keywords_clip_category_rename) {
+                    dialog.dismiss()
+                    promptRenameCategory(name)
+                },
+            )
+            body.addView(
+                dialogActionRow(R.string.keywords_clip_category_delete, destructive = true) {
+                    dialog.dismiss()
+                    promptDeleteCategory(name)
+                },
+            )
+            dialog.content.addView(body)
+        }
         service.showDialog(dialog)
     }
 
+    private fun dialogActionRow(
+        label: Int,
+        destructive: Boolean = false,
+        onClick: () -> Unit,
+    ): TextView =
+        TextView(context).apply {
+            setText(label)
+            textSize = 16f
+            gravity = Gravity.CENTER_VERTICAL
+            minHeight = dp(52)
+            setPadding(dp(4), 0, dp(4), 0)
+            setTextColor(
+                ContextCompat.getColor(
+                    context,
+                    if (destructive) R.color.keywords_wordbook_highlight_3 else R.color.keywords_cocoa,
+                ),
+            )
+            setBackgroundResource(android.R.drawable.list_selector_background)
+            setOnClickListener { onClick() }
+        }
+
+    private fun dialogMessage(label: Int): TextView =
+        TextView(context).apply {
+            setText(label)
+            textSize = 15f
+            setTextColor(ContextCompat.getColor(context, R.color.keywords_cocoa_secondary))
+        }
+
     private fun promptRenameCategory(name: String) {
         val (editor, capture) = categoryNameEditor(context, name, context.getString(R.string.keywords_clip_category_name))
-        val dialog = AlertDialog.Builder(context)
-            .setTitle(R.string.keywords_clip_category_rename)
-            .setView(editor)
-            .setPositiveButton(R.string.ok) { _, _ ->
+        val dialog = AppDialog.build(context, context.getString(R.string.keywords_clip_category_rename), topAligned = true) { dialog ->
+            dialog.content.addView(editor)
+            dialog.onPositive {
                 service.lifecycleScope.launch {
                     if (!ClipCategories.rename(name, capture.text)) {
                         context.toast(R.string.keywords_clip_category_exists)
@@ -365,8 +401,8 @@ class ClipboardWindow(private val initialTab: Int = 0) : BoardWindow.BarBoardWin
                     }
                 }
             }
-            .setNegativeButton(R.string.cancel, null)
-            .create()
+            dialog.onNegative()
+        }
         showCategoryDialog(dialog, capture)
     }
 
@@ -388,22 +424,20 @@ class ClipboardWindow(private val initialTab: Int = 0) : BoardWindow.BarBoardWin
     }
 
     private fun promptDeleteCategory(name: String) {
-        val dialog = AlertDialog.Builder(context)
-            .setTitle(R.string.keywords_clip_category_delete)
-            .setMessage(R.string.keywords_clip_category_delete_confirm)
-            .setPositiveButton(R.string.ok) { _, _ ->
+        val dialog = AppDialog.build(context, context.getString(R.string.keywords_clip_category_delete)) { dialog ->
+            dialog.content.addView(dialogMessage(R.string.keywords_clip_category_delete_confirm))
+            dialog.onPositive {
                 service.lifecycleScope.launch {
                     if (currentCategory() == name) {
                         pickCategory(null)
                     }
                     ClipCategories.remove(name)
                     refreshFilterBar()
-                    clipboardBeansAdapter.refresh()
                     collectionBeansAdapter.refresh()
                 }
             }
-            .setNegativeButton(R.string.cancel, null)
-            .create()
+            dialog.onNegative()
+        }
         service.showDialog(dialog)
     }
 
@@ -419,15 +453,15 @@ class ClipboardWindow(private val initialTab: Int = 0) : BoardWindow.BarBoardWin
     }
 
     private fun promptDeleteAll(action: suspend () -> Unit) {
-        val dialog = AlertDialog.Builder(context)
-            .setTitle(R.string.delete_all)
-            .setMessage(R.string.ask_to_delete_all)
-            .setPositiveButton(R.string.ok) { _, _ ->
+        val dialog = AppDialog.build(context, context.getString(R.string.delete_all)) { dialog ->
+            dialog.content.addView(dialogMessage(R.string.ask_to_delete_all))
+            dialog.onPositive {
                 service.lifecycleScope.launch {
                     action()
                 }
-            }.setNegativeButton(R.string.cancel, null)
-            .create()
+            }
+            dialog.onNegative()
+        }
         service.showDialog(dialog)
     }
 

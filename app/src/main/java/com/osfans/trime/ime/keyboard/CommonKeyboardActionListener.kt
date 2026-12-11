@@ -9,8 +9,8 @@ import android.app.Dialog
 import android.content.Context
 import android.content.Intent
 import android.view.KeyEvent
+import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import com.osfans.trime.R
 import com.osfans.trime.core.KeyModifiers
@@ -50,6 +50,7 @@ import com.osfans.trime.ime.switches.SwitchOptionWindow
 import com.osfans.trime.ime.symbol.LiquidData
 import com.osfans.trime.ime.symbol.LiquidWindow
 import com.osfans.trime.ime.window.BoardWindowManager
+import com.osfans.trime.ui.main.AppDialog
 import com.osfans.trime.ui.main.settings.ColorPickerDialog
 import com.osfans.trime.ui.main.settings.SoundEffectPickerDialog
 import com.osfans.trime.ui.main.settings.ThemePickerDialog
@@ -325,15 +326,21 @@ class CommonKeyboardActionListener {
             }
 
             private fun showCloudTranslationConsent() {
-                val dialog = AlertDialog.Builder(context)
-                    .setTitle(R.string.cloud_translation_consent_title)
-                    .setMessage(R.string.cloud_translation_consent_message)
-                    .setPositiveButton(R.string.cloud_translation_consent_confirm) { _, _ ->
-                        prefs.cloudTranslation.consentGranted.setValue(true)
-                        openKeyWordsTranslation()
+                val dialog =
+                    AppDialog.build(context, context.getString(R.string.cloud_translation_consent_title)) { dialog ->
+                        dialog.content.addView(
+                            TextView(context).apply {
+                                setText(R.string.cloud_translation_consent_message)
+                                textSize = 15f
+                                setTextColor(context.getColor(R.color.keywords_cocoa_secondary))
+                            },
+                        )
+                        dialog.onPositive(R.string.cloud_translation_consent_confirm) {
+                            prefs.cloudTranslation.consentGranted.setValue(true)
+                            openKeyWordsTranslation()
+                        }
+                        dialog.onNegative()
                     }
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .create()
                 service.showDialog(dialog)
             }
 
