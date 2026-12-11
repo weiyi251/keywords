@@ -8,7 +8,7 @@
 <resources xmlns:xliff="urn:oasis:names:en:xliff:document:1.2">
     <!-- Input Method Platform Tittle  -->
     <string name="app_name_release">KeyWords</string>
-    <string name="app_name_debug">KeyWords (Debug)</string>
+    <string name="app_name_debug">KeyWords</string>
     <!-- Preference settings -->
     <string name="current_version">Current version</string>
     <string name="license">License</string>

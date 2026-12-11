@@ -12,7 +12,7 @@
     <string name="keycap_style_classic">經典</string>
     <string name="keycap_style_raised">立體</string>
     <string name="keycap_style_theme_hint">按鍵樣式適用於鍵詞輸入法主題。</string>
-    <string name="app_name_debug">鍵詞輸入法（除錯）</string>
+    <string name="app_name_debug">鍵詞輸入法</string>
     <!-- Preference settings -->
     <string name="current_version">當前版本</string>
     <string name="license">許可證</string>
