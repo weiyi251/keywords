@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  偏好设置行（2026-11-15 改为一卡一组）。
+  偏好设置行（2026-12-11 改为 iOS 设置式单行）。
 
   这一层**不再自带卡片背景与行间距**：背景（含按组内位置变化的圆角）与上下间距
   由 PaddingPreferenceFragment.installGroupedCardStyling() 在绑定时设置，
   因为「这一行是组首、组中还是组末」只有拿到适配器位置才知道，XML 里表达不了。
+
+  2026-12-11：原来是「图标 + 竖排(标题/摘要) + 控件」两行结构，摘要多占一行，
+  整页显得臃肿。摘要绝大多数是 SimpleSummaryProvider 生成的当前值（禁用/自动/左下/3），
+  改成与标题同一行、右对齐灰色显示，既符合 iOS 设置范式又少占近一半高度。
 
   注意 ID 必须用 android.R.id.*（androidx.preference 按这套 ID 找视图，
   图标缺失时框架会 GONE 掉 icon，底座随之消失，无图标行不会留空方块）。
@@ -14,12 +18,12 @@
     android:layout_height="wrap_content"
     android:foreground="?attr/selectableItemBackground"
     android:gravity="center_vertical"
-    android:minHeight="56dp"
+    android:minHeight="52dp"
     android:orientation="horizontal"
     android:paddingStart="16dp"
-    android:paddingTop="10dp"
+    android:paddingTop="8dp"
     android:paddingEnd="16dp"
-    android:paddingBottom="10dp">
+    android:paddingBottom="8dp">
 
     <ImageView
         android:id="@android:id/icon"
@@ -28,36 +32,31 @@
         android:contentDescription="@null"
         android:scaleType="centerInside" />
 
-    <LinearLayout
+    <TextView
+        android:id="@android:id/title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
-        android:layout_marginEnd="10dp"
         android:layout_weight="1"
-        android:orientation="vertical">
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.KeyWords.SettingTitle" />
 
-        <TextView
-            android:id="@android:id/title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textAppearance="@style/TextAppearance.KeyWords.SettingTitle" />
-
-        <TextView
-            android:id="@android:id/summary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:ellipsize="end"
-            android:maxLines="3"
-            android:textColor="@color/keywords_cocoa_secondary"
-            android:textSize="13sp" />
-    </LinearLayout>
+    <TextView
+        android:id="@android:id/summary"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:ellipsize="end"
+        android:gravity="end"
+        android:maxLines="1"
+        android:textColor="@color/keywords_cocoa_secondary"
+        android:textSize="14sp" />
 
     <FrameLayout
         android:id="@android:id/widget_frame"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
         android:layout_marginEnd="6dp" />
 </LinearLayout>

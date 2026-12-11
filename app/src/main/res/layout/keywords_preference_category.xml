@@ -4,15 +4,15 @@
   样式集中在 TextAppearance.KeyWords.GroupTitle，手搭布局的卡片标题引用同一个 style，
   两套设置页实现才不会各自漂出一个字号（2026-10-13 统一，改动前先读 SettingsHierarchyTest）。
 
-  缩进 32dp = 行侧边距 16dp + 行内 paddingStart 16dp，与卡内正文左边界对齐
-  （2026-11-15 一卡一组后从 26dp 改过来；差 6dp 在密集的组标题上看得出来「标题比正文缩进少」）。
+  缩进 36dp = 行侧边距 20dp + 行内 paddingStart 16dp，与卡内正文左边界对齐
+  （2026-12-11 侧边距从 16 改到 20dp 后同步从 32 改到 36dp）。
 -->
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/title"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginStart="32dp"
-    android:layout_marginTop="18dp"
+    android:layout_marginStart="36dp"
+    android:layout_marginTop="20dp"
     android:layout_marginBottom="2dp"
     android:paddingTop="6dp"
     android:paddingBottom="2dp"

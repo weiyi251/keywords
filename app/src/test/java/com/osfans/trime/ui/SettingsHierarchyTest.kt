@@ -17,10 +17,11 @@ import java.io.File
  *  分不清是什么，很混乱。好多页面都有这个情况，统一优化设计一下」。
  *
  * 修法是把层级收成三个 style，一处定义多处复用：
- *   · 分组标题 `TextAppearance.KeyWords.GroupTitle`   —— 13sp / bold / 次要色 / 拉开字距
+ *   · 分组标题 `TextAppearance.KeyWords.GroupTitle`   —— 13sp / normal / 次要色 / 小字距
  *   · 条目名称 `TextAppearance.KeyWords.SettingTitle` —— 16sp / normal / 主色
  *   · 说明与字段标签（仍是散在布局里的 13sp 次要色，本测试不管它）
- * 相邻两层在**字号、字重、颜色**三处都不同，这是「分不清」的正面修法。
+ * 相邻两层在**字号、颜色**两处不同。2026-12-11 按苹果极简去掉了 GroupTitle 的 bold
+ * （原来「更小、更重、更淡」的三重反差太吵），层级靠字号与颜色区分，仍然分得清。
  *
  * 本项目没有 Robolectric，布局渲染跑不了 JVM 单测，沿用其他 *StyleTest 的源码不变量写法。
  * 相对路径的基准是 app 模块（`app/src/test` 的工作目录就是 `app/`）。
@@ -50,12 +51,13 @@ class SettingsHierarchyTest :
             styles shouldContain """<style name="$SETTING_TITLE""""
         }
 
-        "分组标题比条目名更小、更重、更淡" {
-            // 用户抱怨的根因就是这两层一模一样；三处差异少任何一处都算回退。
+        "分组标题比条目名更小、更淡，且不再加粗" {
+            // 用户抱怨的根因就是这两层一模一样；字号/颜色两处差异少任何一处都算回退。
             val group = styles.styleBlock(GROUP_TITLE)
             val item = styles.styleBlock(SETTING_TITLE)
             group shouldContain "<item name=\"android:textSize\">13sp</item>"
-            group shouldContain "<item name=\"android:textStyle\">bold</item>"
+            group shouldNotContain "<item name=\"android:textStyle\">bold</item>"
+            group shouldContain "<item name=\"android:letterSpacing\">0.02</item>"
             group shouldContain "@color/keywords_cocoa_secondary"
             item shouldContain "<item name=\"android:textSize\">16sp</item>"
             item shouldContain "@color/keywords_cocoa"

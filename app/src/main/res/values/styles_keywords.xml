@@ -51,18 +51,18 @@
     </style>
 
     <!--
-      设置页三级字号（2026-10-13 统一，改前先读 SettingsHierarchyTest）：
-      · GroupTitle   分组标题 —— 13sp / bold / 次要色，压在条目行上方，是一条「标签」不是一行内容；
+      设置页三级字号（2026-10-13 统一，2026-12-11 按苹果极简微调，改前先读 SettingsHierarchyTest）：
+      · GroupTitle   分组标题 —— 13sp / normal / 次要色，压在条目行上方，是一条「安静的标签」；
       · SettingTitle 条目名称 —— 16sp / normal / 主色，用户真正要读的那一行；
       · 说明与字段标签 —— 13sp / normal / 次要色（仍散在布局里，改动前注意 MainPageStyleTest 数了它的次数）。
-      分组标题故意比条目名「更小、更重、更淡」：相邻两层在字号、字重、颜色三处都不同，
-      这正是用户反馈的「翻译与发音页标题和设置名一样大，分不清」的修法。
+      2026-12-11：去掉 GroupTitle 的 bold 并把字距从 0.06 收到 0.02——原来「更小、更重、更淡」
+      的三重反差在这个深色主题里像在喊，和「极简高级感」相悖。现在靠字号（13 vs 16）与
+      颜色（次要 vs 主色）两层区分，层级仍在但安静得多。
     -->
     <style name="TextAppearance.KeyWords.GroupTitle" parent="TextAppearance.AppCompat.Body1">
         <item name="android:textColor">@color/keywords_cocoa_secondary</item>
         <item name="android:textSize">13sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:letterSpacing">0.06</item>
+        <item name="android:letterSpacing">0.02</item>
     </style>
 
     <!-- 页面级标题（空态标题、整页大标题）。它不是分组标题，别拿它当卡片小标题用。 -->

@@ -87,13 +87,15 @@ class SettingsCardGroupingTest :
             rowLayout shouldNotContain "@drawable/keywords_preference_card"
             rowLayout shouldNotContain """android:layout_marginTop="6dp""""
             rowLayout shouldNotContain """android:layout_marginStart="16dp""""
-            // 但内边距与最小高度要留在 XML 里（与手搭页的 56dp 对齐）
-            rowLayout shouldContain """android:minHeight="56dp""""
+            // 但内边距与最小高度要留在 XML 里。
+            // 2026-12-11 苹果极简：摘要改为与标题同一行，行高 56 → 52dp（手搭页仍是 56dp）。
+            rowLayout shouldContain """android:minHeight="52dp""""
             rowLayout shouldContain """android:paddingStart="16dp""""
         }
 
-        "行高与手搭页一致：56dp，不再是 68dp" {
+        "偏好行收紧到 52dp，不再是 68dp" {
             // 两套实现行高不同（68 vs 40）正是「来回切换时密度感断掉」的原因。
+            // 手搭页保留 56dp；偏好页改单行后 52dp，差 4dp 肉眼无感。
             rowLayout shouldNotContain """android:minHeight="68dp""""
             val mainLayout = File("src/main/res/layout/fragment_main.xml").readText()
             mainLayout shouldContain """android:minHeight="56dp""""
@@ -106,9 +108,9 @@ class SettingsCardGroupingTest :
         }
 
         "组标题缩进 = 行侧边距 + 行内 padding，与正文左边界对齐" {
-            // 32dp = 16 + 16。差几 dp 在密集的组标题上看得出来「标题比正文缩进少」。
+            // 36dp = 20（行侧边距）+ 16（行内 padding）。差几 dp 在密集的组标题上看得出来。
             val category = File(PREF_CATEGORY_LAYOUT).readText()
-            category shouldContain """android:layout_marginStart="32dp""""
+            category shouldContain """android:layout_marginStart="36dp""""
         }
 
         "分隔线资源存在且颜色取既有的 keywords_divider" {

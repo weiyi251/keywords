@@ -9,22 +9,23 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <!--
       偏好页「一卡一组」的度量（2026-11-15）。
 
-      组内各行上下间距为 0（看起来像一张连续的白卡），组与组之间留 14dp；
-      行的左右 16dp 外边距由列表自身的 padding 提供，不在这里重复。
+      组内各行上下间距为 0（看起来像一张连续的卡片），组与组之间留 12dp；
+      行的左右 20dp 外边距由列表自身的 padding 提供，不在这里重复。
     -->
     <!--
-      卡片组间距（2026-11-15）。
-
-      14dp → 10dp：用户反馈「设置首页卡片间的间距有点太大」。
-      真正的病灶是**叠加**——首页每行都独立成卡，上下 margin 各 14dp 叠成 28dp；
-      修掉叠加之后单值也从 14 收到 10，让一屏能多看到一行入口。
+      2026-12-11 苹果极简改造：圆角 20 → 12dp、描边 1 → 0.5dp、组间距 10 → 12dp、
+      侧边距 16 → 20dp。原来「双行 + 1dp 亮描边 + 20dp 大圆角」显得厚重；
+      现在靠底色分层、弱化线条、收紧圆角，走 iOS 设置那种轻量分组列表观感。
+      浅色主题页面底 #ECECF0 与卡面 #FFFFFF 只差 1.18:1，描边颜色**不能再淡化**——
+      曾经从 #C7C7CC 改回 #E5E5EA 导致「浅色模式小组卡片看不清」。
+      所以只把线宽减半、圆角收紧，颜色保持现状。
     -->
-    <dimen name="keywords_preference_row_gap">10dp</dimen>
-    <dimen name="keywords_preference_card_radius">20dp</dimen>
-    <!-- 卡片描边：与 drawable/keywords_preference_card.xml 的 stroke 保持一致 -->
-    <dimen name="keywords_preference_card_stroke">1dp</dimen>
+    <dimen name="keywords_preference_row_gap">12dp</dimen>
+    <dimen name="keywords_preference_card_radius">12dp</dimen>
+    <!-- 卡片描边：与 PaddingPreferenceFragment.drawGroupBorders 的 strokeWidth 保持一致 -->
+    <dimen name="keywords_preference_card_stroke">0.5dp</dimen>
     <!-- 行到屏幕边缘的留白；偏好列表自身没有左右 padding，靠这里撑 -->
-    <dimen name="keywords_preference_row_side_margin">16dp</dimen>
+    <dimen name="keywords_preference_row_side_margin">20dp</dimen>
     <!-- 分隔线两端缩进，与卡内文字左边界对齐 -->
-    <dimen name="keywords_preference_row_divider_inset">16dp</dimen>
+    <dimen name="keywords_preference_row_divider_inset">20dp</dimen>
 </resources>
