@@ -645,35 +645,35 @@ preset_keyboards:
     width: 10
     height: 50
     keys:
-      - {click: q, label_symbol: "1", swipe_up: "1"}
-      - {click: w, label_symbol: "2", swipe_up: "2"}
-      - {click: e, label_symbol: "3", swipe_up: "3"}
-      - {click: r, label_symbol: "4", swipe_up: "4"}
-      - {click: t, label_symbol: "5", swipe_up: "5"}
-      - {click: y, label_symbol: "6", swipe_up: "6"}
-      - {click: u, label_symbol: "7", swipe_up: "7"}
-      - {click: i, label_symbol: "8", swipe_up: "8"}
-      - {click: o, label_symbol: "9", swipe_up: "9"}
-      - {click: p, label_symbol: "0", swipe_up: "0"}
+      - {click: q, label_symbol: "1", swipe_up: {commit: "1"}}
+      - {click: w, label_symbol: "2", swipe_up: {commit: "2"}}
+      - {click: e, label_symbol: "3", swipe_up: {commit: "3"}}
+      - {click: r, label_symbol: "4", swipe_up: {commit: "4"}}
+      - {click: t, label_symbol: "5", swipe_up: {commit: "5"}}
+      - {click: y, label_symbol: "6", swipe_up: {commit: "6"}}
+      - {click: u, label_symbol: "7", swipe_up: {commit: "7"}}
+      - {click: i, label_symbol: "8", swipe_up: {commit: "8"}}
+      - {click: o, label_symbol: "9", swipe_up: {commit: "9"}}
+      - {click: p, label_symbol: "0", swipe_up: {commit: "0"}}
       - {width: 5}
-      - {click: a, label_symbol: "~", swipe_up: "~"}
-      - {click: s, label_symbol: "!", swipe_up: "!"}
-      - {click: d, label_symbol: "@", swipe_up: "@"}
-      - {click: f, label_symbol: "#", swipe_up: "#"}
-      - {click: g, label_symbol: "%", swipe_up: "%"}
-      - {click: h, label_symbol: "“", swipe_up: "“"}
-      - {click: j, label_symbol: "”", swipe_up: "”"}
-      - {click: k, label_symbol: "*", swipe_up: "*"}
-      - {click: l, label_symbol: "?", swipe_up: "?"}
+      - {click: a, label_symbol: "~", swipe_up: {commit: "~"}}
+      - {click: s, label_symbol: "!", swipe_up: {commit: "!"}}
+      - {click: d, label_symbol: "@", swipe_up: {commit: "@"}}
+      - {click: f, label_symbol: "#", swipe_up: {commit: "#"}}
+      - {click: g, label_symbol: "%", swipe_up: {commit: "%"}}
+      - {click: h, label_symbol: "“", swipe_up: {commit: "“"}}
+      - {click: j, label_symbol: "”", swipe_up: {commit: "”"}}
+      - {click: k, label_symbol: "*", swipe_up: {commit: "*"}}
+      - {click: l, label_symbol: "?", swipe_up: {commit: "?"}}
       - {width: 5}
       - {click: Shift_L, long_click: Shift_L, label_symbol: "\u200B", width: 15, key_text_size: 22}
-      - {click: z, label_symbol: "(", swipe_up: "("}
-      - {click: x, label_symbol: ")", swipe_up: ")"}
-      - {click: c, label_symbol: "-", swipe_up: "-"}
-      - {click: v, label_symbol: "_", swipe_up: "_"}
-      - {click: b, label_symbol: ":", swipe_up: ":"}
-      - {click: n, label_symbol: ";", swipe_up: ";"}
-      - {click: m, label_symbol: "、", swipe_up: "、"}
+      - {click: z, label_symbol: "(", swipe_up: {commit: "("}}
+      - {click: x, label_symbol: ")", swipe_up: {commit: ")"}}
+      - {click: c, label_symbol: "-", swipe_up: {commit: "-"}}
+      - {click: v, label_symbol: "_", swipe_up: {commit: "_"}}
+      - {click: b, label_symbol: ":", swipe_up: {commit: ":"}}
+      - {click: n, label_symbol: ";", swipe_up: {commit: ";"}}
+      - {click: m, label_symbol: "、", swipe_up: {commit: "、"}}
       - {click: BackSpace, width: 15, key_text_size: 22}
       - {click: KeyWordsSymbols, width: 15.5, key_text_size: 16}
       - {click: KeyWordsNumber, width: 11.5}

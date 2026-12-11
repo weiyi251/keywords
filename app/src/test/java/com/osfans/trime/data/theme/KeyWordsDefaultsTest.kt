@@ -628,8 +628,11 @@ class KeyWordsDefaultsTest :
                 val key = main.keys.single { it.behaviors[KeyBehavior.CLICK] == KeyActionToken.Plain(click) }
                 key.labelSymbol shouldBe symbol
                 // 快捷符号在键面上标在字母上方，手势方向要跟着走：上滑选中、松手上屏。
+                // 直接 commit，不交给 Rime 的标点逻辑，否则中文态会先弹出半角/全角变体候选。
+                key.behaviors[KeyBehavior.SWIPE_UP] shouldBe KeyActionToken.Inline(
+                    KeyActionToken.Inline.Token(commit = symbol, text = null, label = null),
+                )
                 // 长按不再上屏（一次按键只留一条出口）；下滑留给以后的键下方自定义符号。
-                key.behaviors[KeyBehavior.SWIPE_UP] shouldBe KeyActionToken.Plain(symbol)
                 key.behaviors[KeyBehavior.LONG_CLICK] shouldBe null
                 key.behaviors[KeyBehavior.SWIPE_DOWN] shouldBe null
             }
