@@ -203,11 +203,13 @@ class AppPrefs(
             const val ASSOCIATION_SUGGESTION_TIMEOUT = "association_suggestion_timeout"
         }
 
-        // ── 组一：输入行为 ──（2026-11-15 分组，见 PreferenceDelegateProvider.group）
-        init { group(R.string.settings_group_general_input) }
-        val inlinePreeditMode = enum(R.string.inline_preedit_mode, INLINE_PREEDIT_MODE, InlinePreeditMode.DISABLE)
-        val asciiSwitchTips = switch(R.string.ascii_switch_tips, ASCII_SWITCH_TIPS, true)
-        val inlineSuggestions = switch(R.string.inline_suggestions, INLINE_SUGGESTIONS, true)
+        // ── 输入行为（2026-12-12 起不再出现在设置页）──
+        // 用户要求删掉这些开关，行为固定为默认：中英文切换有提示、行内联想开、自动联想开、
+        // 联想条一直停留。数据仍保留，老用户的既有值照常读取；只是没有 UI 入口。
+        val inlinePreeditMode =
+            enum<InlinePreeditMode>(INLINE_PREEDIT_MODE, InlinePreeditMode.DISABLE).apply { register() }
+        val asciiSwitchTips = bool(ASCII_SWITCH_TIPS, true)
+        val inlineSuggestions = bool(INLINE_SUGGESTIONS, true)
 
         /**
          * 自动联想开关（默认开，2026-12-08 改）。
@@ -216,19 +218,10 @@ class AppPrefs(
          * 现在内置了常用搭配词库与静态词表，冷启动也有内容可显示，因此对齐青简改为默认开。
          * 用户历史只存本地 `association.db`，关掉开关即停止学习。
          */
-        val associationSuggestion = switch(
-            R.string.association_suggestion,
-            ASSOCIATION_SUGGESTION,
-            true,
-        )
-        val associationSuggestionTimeout = int(
-            R.string.association_suggestion_timeout,
-            ASSOCIATION_SUGGESTION_TIMEOUT,
-            8,
-            2,
-            60,
-            "s",
-        ) { associationSuggestion.getValue() }
+        val associationSuggestion = bool(ASSOCIATION_SUGGESTION, true)
+
+        // -1 = 不自动收起（联想条一直停留到下一次输入）。设置页不再提供时长选项。
+        val associationSuggestionTimeout = int(ASSOCIATION_SUGGESTION_TIMEOUT, -1)
 
         // ── 组二：输入方式与外观 ──（2026-11-15 分组）
         init { group(R.string.settings_group_general_app) }
@@ -616,7 +609,7 @@ class AppPrefs(
 
     class Candidates(
         shared: SharedPreferences,
-    ) : PreferenceDelegateOwner(shared, R.string.candidates_window) {
+    ) : PreferenceDelegateOwner(shared, R.string.emoji_settings) {
         companion object {
             const val MODE = "show_candidates_window"
             const val LAYOUT = "candidates_layout"
@@ -663,10 +656,10 @@ class AppPrefs(
         val learningHistoryEnabled = bool(LEARNING_HISTORY_ENABLED, true)
         // ── 候选窗口（2026-11-15 分组）：上面那个 learningHistoryEnabled 是不注册 UI 的
         //    bool 重载，只有下面三项会出现在设置页里。 ──
-        init { group(R.string.settings_group_candidates_window) }
-        val mode = enum(R.string.show_candidates_window, MODE, PopupCandidatesMode.DISABLED)
-        val layout = enum(R.string.candidates_layout, LAYOUT, PopupCandidatesLayout.AUTOMATIC)
-        val position = enum(R.string.candidates_window_position, POSITION, PopupPosition.BOTTOM_LEFT)
+        // 候选窗口的显示/布局/位置不再暴露（2026-12-12：本页只保留表情设置）。
+        val mode = enum<PopupCandidatesMode>(MODE, PopupCandidatesMode.DISABLED).apply { register() }
+        val layout = enum<PopupCandidatesLayout>(LAYOUT, PopupCandidatesLayout.AUTOMATIC).apply { register() }
+        val position = enum<PopupPosition>(POSITION, PopupPosition.BOTTOM_LEFT).apply { register() }
 
         /**
          * 候选旁最多挂几个 emoji（0 = 关闭）。

@@ -430,23 +430,10 @@ class ExpertSettingsFragment : PaddingPreferenceFragment() {
         // 2026-11-15 加组标题：此前 5 个入口挤在一张卡里，读起来是一串无分类的清单。
         // 分成「输入与方案」「高级」两组动静分开（前三个是配置，后两个是低频/实验项）。
         preferenceScreen = preferenceManager.createPreferenceScreen(requireContext()).apply {
-            addCategory(R.string.settings_group_input_config) {
-                for ((title, route) in listOf(
-                    R.string.schemata to NavigationRoute.SchemaList,
-                    R.string.user_dictionary to NavigationRoute.UserDict,
-                    R.string.profile to NavigationRoute.Profile,
-                )) {
-                    addPreference(title) { findNavController().navigateWithAnim(route) }
-                }
-            }
-            addCategory(R.string.settings_group_advanced) {
-                for ((title, route) in listOf(
-                    R.string.general to NavigationRoute.General,
-                    R.string.candidates_window to NavigationRoute.CandidatesWindow,
-                )) {
-                    addPreference(title) { findNavController().navigateWithAnim(route) }
-                }
-            }
+            // 2026-12-12：输入方式（方案）、用户词典、配置三个入口按用户要求删除；
+            // 候选窗口页只保留表情设置，并改名为「表情设置」。页面现在只有两项。
+            addPreference(R.string.general) { findNavController().navigateWithAnim(NavigationRoute.General) }
+            addPreference(R.string.emoji_settings) { findNavController().navigateWithAnim(NavigationRoute.CandidatesWindow) }
         }
     }
 }

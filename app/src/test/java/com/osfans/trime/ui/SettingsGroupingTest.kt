@@ -139,12 +139,13 @@ class SettingsGroupingTest :
             }
         }
 
-        "其余分区也分了组：通用 2 组、剪贴板 1 组、手写 1 组、候选窗口 1 组" {
-            classBody(prefs, "General").countOf("init { group(") shouldBeExactly 2
-            // 联想开关 2026-12-09 迁到「输入设置」后，剪贴板只剩「剪贴板」这一个组
+        "其余分区也分了组：通用 1 组、剪贴板 1 组、手写 1 组、候选页不再分组" {
+            // 2026-12-12：General 的「输入行为」组整组删除，只剩「输入方式与外观」一组；
+            // Candidates 只剩表情设置一项，不再需要组标题。
+            classBody(prefs, "General").countOf("init { group(") shouldBeExactly 1
             classBody(prefs, "Clipboard").countOf("init { group(") shouldBeExactly 1
             classBody(prefs, "Handwriting").countOf("init { group(") shouldBeExactly 1
-            classBody(prefs, "Candidates").countOf("init { group(") shouldBeExactly 1
+            classBody(prefs, "Candidates").countOf("init { group(") shouldBeExactly 0
         }
 
         "组标记必须是 init 块里的语句，不能裸调" {

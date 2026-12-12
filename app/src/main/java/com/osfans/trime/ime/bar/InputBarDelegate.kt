@@ -131,8 +131,6 @@ class InputBarDelegate : InputBroadcastReceiver {
     // 联想开关在「输入设置」里（2026-12-09 从剪贴板分组迁出）
     private val associationSuggestion by prefs.general.associationSuggestion
 
-    private val associationSuggestionTimeout by prefs.general.associationSuggestionTimeout
-
     private var associationTimeoutJob: Job? = null
 
     /**
@@ -252,15 +250,10 @@ class InputBarDelegate : InputBroadcastReceiver {
     }
 
     private fun launchAssociationTimeoutJob() {
+        // 2026-12-12：联想条改为常驻，不再按秒自动收起。下一次输入/上屏会自然替换它，
+        // 用户不会遇到「还没看完就消失」。设置页的时长选项也一并删掉了。
         associationTimeoutJob?.cancel()
-        val timeout = associationSuggestionTimeout * 1000L
-        if (timeout < 0L) return
-        associationTimeoutJob =
-            service.lifecycleScope.launch {
-                delay(timeout)
-                associationTimeoutJob = null
-                clearAssociationSuggestions()
-            }
+        associationTimeoutJob = null
     }
 
     private fun dismissAssociationSuggestion() {

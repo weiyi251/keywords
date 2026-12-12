@@ -82,7 +82,7 @@ class BuiltinAssociationsTest :
             ASSOCIATION_SUGGESTION_LIMIT shouldBe 8
         }
 
-        "联想开关在「输入设置」分组，不再挂在剪贴板下（2026-12-09 用户要求）" {
+        "联想开关仍在 General 里，但 2026-12-12 起不再有设置页入口" {
             val prefs = File("src/main/java/com/osfans/trime/data/prefs/AppPrefs.kt").readText()
             val generalStart = prefs.indexOf("class General(")
             val clipboardStart = prefs.indexOf("class Clipboard(")
@@ -90,17 +90,13 @@ class BuiltinAssociationsTest :
             (generalStart >= 0 && clipboardStart > generalStart && advancedStart > clipboardStart) shouldBe true
             val general = prefs.substring(generalStart, clipboardStart)
             val clipboard = prefs.substring(clipboardStart, advancedStart)
-            general.contains("val associationSuggestion = switch(") shouldBe true
+            // 不再注册 UI（switch → bool），但数据还在，老用户的值照常生效
+            general.contains("val associationSuggestion = bool(ASSOCIATION_SUGGESTION, true)") shouldBe true
             clipboard.contains("associationSuggestion") shouldBe false
         }
 
         "联想开关默认开启（对齐青简），内置词库解决了新用户历史为空的顾虑" {
             val prefs = File("src/main/java/com/osfans/trime/data/prefs/AppPrefs.kt").readText()
-            val switch =
-                Regex("""val associationSuggestion\s*=\s*switch\([\s\S]{0,260}?\)""")
-                    .find(prefs)?.value ?: "missing"
-            // 开关声明里 ASSOCIATION_SUGGESTION 之后的那个布尔值是默认值
-            val default = Regex("""ASSOCIATION_SUGGESTION,[\s\S]{0,40}?(true|false)""").find(switch)?.groupValues?.get(1)
-            default shouldBe "true"
+            prefs.contains("val associationSuggestion = bool(ASSOCIATION_SUGGESTION, true)") shouldBe true
         }
     })

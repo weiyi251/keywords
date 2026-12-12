@@ -150,7 +150,7 @@ sealed class NavigationRoute : Parcelable {
                 label = ctx.getString(R.string.virtual_keyboard)
             }
             fragment<CandidatesSettingsFragment, CandidatesWindow> {
-                label = ctx.getString(R.string.candidates_window)
+                label = ctx.getString(R.string.emoji_settings)
             }
             fragment<EmojiCustomizationFragment, EmojiCustomization> {
                 label = ctx.getString(R.string.emoji_customization)

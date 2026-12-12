@@ -71,21 +71,28 @@ class SettingsPagesUnifiedTest :
             (padding.countOf("separateEveryRow") >= 3) shouldBe true
         }
 
-        "高级设置页分成「输入与方案」「高级」两组" {
+        "高级设置只保留常规与表情设置两个入口" {
+            // 2026-12-12 用户要求删掉输入方式（方案）、用户词典、配置三个入口。
             val expert = classBody(main, "ExpertSettingsFragment")
-            expert shouldContain "addCategory(R.string.settings_group_input_config)"
-            expert shouldContain "addCategory(R.string.settings_group_advanced)"
-            // 五个入口一个都不能丢
-            for (route in
-                listOf(
-                    "NavigationRoute.SchemaList",
-                    "NavigationRoute.UserDict",
-                    "NavigationRoute.Profile",
-                    "NavigationRoute.General",
-                    "NavigationRoute.CandidatesWindow",
-                )) {
-                expert shouldContain route
-            }
+            expert shouldContain "R.string.general"
+            expert shouldContain "R.string.emoji_settings"
+            expert shouldNotContain "NavigationRoute.SchemaList"
+            expert shouldNotContain "NavigationRoute.UserDict"
+            expert shouldNotContain "NavigationRoute.Profile"
+        }
+
+        "常规页不再暴露输入行为开关，候选页只保留表情设置" {
+            val general = classBody(prefs, "General")
+            general shouldNotContain "R.string.inline_preedit_mode"
+            general shouldNotContain "R.string.ascii_switch_tips"
+            general shouldNotContain "R.string.inline_suggestions"
+            general shouldNotContain "R.string.association_suggestion"
+            val candidates = classBody(prefs, "Candidates")
+            candidates shouldContain "R.string.emoji_settings"
+            candidates shouldContain "emojiCandidateCount"
+            candidates shouldNotContain "R.string.show_candidates_window"
+            candidates shouldNotContain "R.string.candidates_layout"
+            candidates shouldNotContain "R.string.candidates_window_position"
         }
 
         "隐私与数据页分成「隐私」「数据与内容」两组" {
@@ -104,7 +111,8 @@ class SettingsPagesUnifiedTest :
 
         "偏好框架里项数多的页都有组标记" {
             // 这些页不需要改写布局，只要在分区里插 group() 就会自动分组。
-            for (name in listOf("Keyboard", "General", "Clipboard", "Handwriting", "Candidates")) {
+            // Candidates 只剩表情设置一项，不再需要组标题；其余页仍有分组。
+            for (name in listOf("Keyboard", "General", "Clipboard", "Handwriting")) {
                 val body = classBody(prefs, name)
                 (body.countOf("init { group(R.string.settings_group_") > 0) shouldBe true
             }
