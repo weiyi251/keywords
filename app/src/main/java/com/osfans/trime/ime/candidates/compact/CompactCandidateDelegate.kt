@@ -66,6 +66,7 @@ import org.kodein.di.instance
 import splitties.dimensions.dp
 import splitties.views.dsl.recyclerview.recyclerView
 import kotlin.math.max
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 internal const val COMPACT_CANDIDATE_MIN_WIDTH_DP = 48
@@ -97,6 +98,16 @@ private const val COMPACT_PRIMARY_TRANSLATION_MIN_LETTERS = 8
 private const val COMPACT_PRIMARY_TRANSLATION_MAX_LETTERS = 10
 private const val COMPACT_SECONDARY_TRANSLATION_MAX_LETTERS = 8
 private const val COMPACT_TRANSLATION_WIDTH_SAFETY_DP = 12
+
+/**
+ * 候选字自然宽的安全余量（2026-12-12）。
+ *
+ * `measureText()` 返回 float，格子宽是 Int。`roundToInt()` 在 .5 以下会把宽度**舍小**，
+ * 而 TextLayout 实际排字时按字形的 float 宽度进位；遇到「我希望」这种刚好卡在行尾的
+ * 三字词，最后一个字的墨迹会越过格子右边缘，被 HorizontalScrollView 裁掉。
+ * 每格多给 2px（约 0.67dp），肉眼不可见，但足以让末字完整落进视口。
+ */
+private const val CANDIDATE_TEXT_WIDTH_SAFETY_PX = 2
 
 private val PINYIN_SYLLABLE = Regex("[a-züv]+", RegexOption.IGNORE_CASE)
 private val PINYIN_SEPARATOR = Regex("[\\s']+")
@@ -478,8 +489,9 @@ class CompactCandidateDelegate : InputBroadcastReceiver {
 
     /** 候选字加注释的自然宽度（不含左右内边距）。CandidateItemUi 判换行用的是同一个式子。 */
     private fun candidateContentWidth(candidate: CandidateProto): Int {
-        val textWidth = candidateTextPaint.measureText(candidate.text).roundToInt()
-        val commentWidth = commentTextPaint.measureText(candidate.comment).roundToInt()
+        // 向上取整 + 2px 余量：末字被裁的根因见 CANDIDATE_TEXT_WIDTH_SAFETY_PX。
+        val textWidth = ceil(candidateTextPaint.measureText(candidate.text)).toInt() + CANDIDATE_TEXT_WIDTH_SAFETY_PX
+        val commentWidth = ceil(commentTextPaint.measureText(candidate.comment)).toInt()
         return when (theme.generalStyle.commentPosition) {
             GeneralStyle.CommentPosition.RIGHT ->
                 textWidth + if (candidate.comment.isEmpty()) 0 else commentWidth + context.dp(1)
