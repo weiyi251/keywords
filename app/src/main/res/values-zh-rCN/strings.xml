@@ -190,6 +190,7 @@
     <string name="synchronization">同步</string>
     <string name="periodic_background_sync_interval">后台同步时间间隔（以分钟为单位）</string>
     <string name="candidates_window">候选窗口</string>
+    <string name="emoji_settings">表情设置</string>
     <string name="bilingual_candidate_translation">显示译词</string>
     <string name="bilingual_candidate_source">译词词典</string>
     <string name="bilingual_source_qingjian_en">英语（23.2万）</string>
@@ -586,6 +587,19 @@
     <string name="emoji_customization_hint_emojis">表情，空格分隔，如：😭 😢 😿</string>
     <string name="emoji_customization_add">添加</string>
     <string name="emoji_customization_empty">还没有自定义表情</string>
+
+    <!-- 应用内检查更新（2026-12-12） -->
+    <string name="check_for_updates">检查更新</string>
+    <string name="check_for_updates_summary">从 GitHub 获取最新预览版</string>
+    <string name="checking_updates">正在检查更新…</string>
+    <string name="already_latest">已是最新版本</string>
+    <string name="update_available">发现新版本 %1$s</string>
+    <string name="update_download">下载并安装</string>
+    <string name="downloading_update">正在下载更新…</string>
+    <string name="update_check_failed">检查更新失败</string>
+    <string name="update_download_failed">下载失败</string>
+    <string name="update_install_failed">无法启动安装器</string>
+    <string name="update_no_notes">没有更新说明</string>
 
     <!-- 自定义主题的高级参数折叠项（2026-12-12） -->
     <string name="custom_appearance_advanced">高级玻璃参数</string>

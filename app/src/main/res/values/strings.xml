@@ -191,6 +191,7 @@
     <string name="synchronization">Synchronization</string>
     <string name="periodic_background_sync_interval">Interval of background syncing (in minutes)</string>
     <string name="candidates_window">Candidates Window</string>
+    <string name="emoji_settings">Emoji settings</string>
     <string name="bilingual_candidate_translation">Show translations</string>
     <string name="bilingual_candidate_translation_delay">Translation delay</string>
     <string name="cloud_candidate_translation_delay">Cloud translation wait</string>
@@ -475,4 +476,17 @@
     <string name="handwriting_auto_commit_on_stroke">On next stroke</string>
     <string name="handwriting_auto_commit_on_timeout">After a pause</string>
     <string name="handwriting_auto_commit_delay">Pause before auto-commit</string>
+
+    <!-- 应用内检查更新（2026-12-12） -->
+    <string name="check_for_updates">Check for updates</string>
+    <string name="check_for_updates_summary">Get the latest preview build from GitHub</string>
+    <string name="checking_updates">Checking for updates…</string>
+    <string name="already_latest">You\'re up to date</string>
+    <string name="update_available">Update available: %1$s</string>
+    <string name="update_download">Download and install</string>
+    <string name="downloading_update">Downloading update…</string>
+    <string name="update_check_failed">Couldn\'t check for updates</string>
+    <string name="update_download_failed">Download failed</string>
+    <string name="update_install_failed">Couldn\'t start the installer</string>
+    <string name="update_no_notes">No release notes</string>
 </resources>

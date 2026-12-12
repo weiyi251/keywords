@@ -193,6 +193,7 @@
     <string name="synchronization">同步</string>
     <string name="periodic_background_sync_interval">後台同步時間間隔（以分鐘為單位）</string>
     <string name="candidates_window">候選視窗</string>
+    <string name="emoji_settings">表情設定</string>
     <string name="show_candidates_window">顯示候選詞視窗</string>
     <string name="general">常規</string>
     <string name="composing_text">預編輯碼</string>
@@ -589,6 +590,19 @@
     <string name="emoji_customization_hint_emojis">表情，空格分隔，如：😭 😢 😿</string>
     <string name="emoji_customization_add">新增</string>
     <string name="emoji_customization_empty">還沒有自訂表情</string>
+
+    <!-- 應用內檢查更新（2026-12-12） -->
+    <string name="check_for_updates">檢查更新</string>
+    <string name="check_for_updates_summary">從 GitHub 取得最新預覽版</string>
+    <string name="checking_updates">正在檢查更新…</string>
+    <string name="already_latest">已是最新版本</string>
+    <string name="update_available">發現新版本 %1$s</string>
+    <string name="update_download">下載並安裝</string>
+    <string name="downloading_update">正在下載更新…</string>
+    <string name="update_check_failed">檢查更新失敗</string>
+    <string name="update_download_failed">下載失敗</string>
+    <string name="update_install_failed">無法啟動安裝器</string>
+    <string name="update_no_notes">沒有更新說明</string>
 
     <!-- 自訂主題的進階參數摺疊項（2026-12-12） -->
     <string name="custom_appearance_advanced">進階玻璃參數</string>
