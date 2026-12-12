@@ -32,21 +32,27 @@
         android:contentDescription="@null"
         android:scaleType="centerInside" />
 
+    <!--
+      标题保持自然宽度（最多 12em），摘要吃掉剩余宽度并在右侧省略。
+      反过来（标题 weight=1、摘要 wrap_content）时，长摘要会把标题压成 0dp，
+      标题再被框架的 setSingleLine(false) 允许换行，就竖排成「隐私/策略」（2026-12-12）。
+    -->
     <TextView
         android:id="@android:id/title"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
-        android:layout_weight="1"
         android:ellipsize="end"
+        android:maxEms="12"
         android:maxLines="1"
         android:textAppearance="@style/TextAppearance.KeyWords.SettingTitle" />
 
     <TextView
         android:id="@android:id/summary"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
+        android:layout_weight="1"
         android:ellipsize="end"
         android:gravity="end"
         android:maxLines="1"

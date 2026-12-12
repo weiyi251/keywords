@@ -63,6 +63,17 @@ class AppleMinimalStyleTest :
             (COLORS_NIGHT.readText().contains("""<color name="keywords_card_stroke">#5A554C</color>""")) shouldBe true
         }
 
+        "偏好行标题保持自然宽度，摘要占剩余宽度，标题不被挤窄" {
+            // 2026-12-12：标题 weight=1、摘要 wrap_content 时，长摘要把标题压到 0dp，
+            // 标题就竖排成「隐私/策略」。改成标题 wrap_content（最多 12em）、摘要 weight=1。
+            val row = PREF_ROW.readText()
+            row shouldContain """android:maxEms="12""""
+            row shouldContain """android:layout_width="0dp""""
+            row shouldContain """android:layout_weight="1""""
+            val setup = File("src/main/java/com/osfans/trime/util/PreferenceScreen.kt").readText()
+            setup shouldContain "isSingleLineTitle = true"
+        }
+
         "设置首页入口卡高度统一，长描述不把标题挤成竖排" {
             // 2026-12-12：首页 6 行摘要是整句，用单行偏好布局会把标题压成窄列竖排、
             // 各卡参差。必须用专门的入口卡布局（标题上、描述下、统一最小高度）。

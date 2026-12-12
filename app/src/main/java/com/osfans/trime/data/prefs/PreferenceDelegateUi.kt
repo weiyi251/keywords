@@ -33,7 +33,8 @@ abstract class PreferenceDelegateUi<T : Preference>(
         override fun createUi(context: Context) = Preference(context).apply {
             key = this@StringLike.key
             isIconSpaceReserved = false
-            isSingleLineTitle = false
+            // 单行偏好行：标题必须单行，否则长摘要会把标题挤成竖排（2026-12-12）。
+            isSingleLineTitle = true
             setDefaultValue(defaultValue)
             if (this@StringLike.summary != null) {
                 setSummary(this@StringLike.summary)
@@ -54,7 +55,8 @@ abstract class PreferenceDelegateUi<T : Preference>(
         override fun createUi(context: Context) = SwitchPreference(context).apply {
             key = this@Switch.key
             isIconSpaceReserved = false
-            isSingleLineTitle = false
+            // 单行偏好行：标题必须单行，否则长摘要会把标题挤成竖排（2026-12-12）。
+            isSingleLineTitle = true
             setDefaultValue(defaultValue)
             if (this@Switch.summary != null) {
                 setSummary(this@Switch.summary)
@@ -77,7 +79,8 @@ abstract class PreferenceDelegateUi<T : Preference>(
         override fun createUi(context: Context) = ListPreference(context).apply {
             key = this@StringList.key
             isIconSpaceReserved = false
-            isSingleLineTitle = false
+            // 单行偏好行：标题必须单行，否则长摘要会把标题挤成竖排（2026-12-12）。
+            isSingleLineTitle = true
             entryValues = this@StringList.entryValues.map { serializer.serialize(it) }.toTypedArray()
             summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
             setDefaultValue(serializer.serialize(defaultValue))
@@ -99,7 +102,8 @@ abstract class PreferenceDelegateUi<T : Preference>(
         override fun createUi(context: Context) = ListPreference(context).apply {
             key = this@UniversalStringList.key
             isIconSpaceReserved = false
-            isSingleLineTitle = false
+            // 单行偏好行：标题必须单行，否则长摘要会把标题挤成竖排（2026-12-12）。
+            isSingleLineTitle = true
             entryValues = this@UniversalStringList.entryValues().toTypedArray()
             summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
             setDefaultValue(defaultValue.toString())
@@ -121,7 +125,8 @@ abstract class PreferenceDelegateUi<T : Preference>(
         override fun createUi(context: Context) = EditTextPreference(context).apply {
             key = this@EditText.key
             isIconSpaceReserved = false
-            isSingleLineTitle = false
+            // 单行偏好行：标题必须单行，否则长摘要会把标题挤成竖排（2026-12-12）。
+            isSingleLineTitle = true
             summaryProvider = EditTextPreference.SimpleSummaryProvider.getInstance()
             setDefaultValue(this@EditText.defaultValue)
             setTitle(this@EditText.title)
@@ -145,7 +150,8 @@ abstract class PreferenceDelegateUi<T : Preference>(
         override fun createUi(context: Context) = EditTextIntPreference(context).apply {
             key = this@EditTextInt.key
             isIconSpaceReserved = false
-            isSingleLineTitle = false
+            // 单行偏好行：标题必须单行，否则长摘要会把标题挤成竖排（2026-12-12）。
+            isSingleLineTitle = true
             summaryProvider = EditTextIntPreference.SimpleSummaryProvider
             setDefaultValue(this@EditTextInt.defaultValue)
             setTitle(this@EditTextInt.title)
@@ -173,7 +179,8 @@ abstract class PreferenceDelegateUi<T : Preference>(
         override fun createUi(context: Context) = DialogSeekBarPreference(context).apply {
             key = this@SeekBarInt.key
             isIconSpaceReserved = false
-            isSingleLineTitle = false
+            // 单行偏好行：标题必须单行，否则长摘要会把标题挤成竖排（2026-12-12）。
+            isSingleLineTitle = true
             summaryProvider = DialogSeekBarPreference.SimpleSummaryProvider
             this@SeekBarInt.defaultLabel?.let { systemDefaultText = context.getString(it) }
             setDefaultValue(this@SeekBarInt.defaultValue)

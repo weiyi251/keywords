@@ -456,17 +456,30 @@ class PrivacyDataFragment : PaddingPreferenceFragment() {
         // 2026-11-15 加组标题：隐私声明 / 系统通知 与 剪贴板 / 常用语 是两类东西。
         preferenceScreen = preferenceManager.createPreferenceScreen(requireContext()).apply {
             addCategory(R.string.settings_group_privacy) {
-                addPreference(R.string.privacy_policy, R.string.product_privacy_summary) { findNavController().navigateWithAnim(NavigationRoute.PrivacyPolicy) }
-                addPreference(R.string.product_notifications, R.string.product_notifications_summary) {
-                    val ctx = requireContext()
-                    val intent = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                        android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName)
-                    } else {
-                        android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:${ctx.packageName}"))
-                    }
-                    startActivity(intent)
-                }
+                // 两行的摘要都是整句，用两行入口卡（标题上、描述下），单行布局会把它们挤短。
+                addPreference(
+                    Preference(context).apply {
+                        layoutResource = R.layout.keywords_preference_entry
+                        setup(context.getString(R.string.privacy_policy), context.getString(R.string.product_privacy_summary)) {
+                            findNavController().navigateWithAnim(NavigationRoute.PrivacyPolicy)
+                        }
+                    },
+                )
+                addPreference(
+                    Preference(context).apply {
+                        layoutResource = R.layout.keywords_preference_entry
+                        setup(context.getString(R.string.product_notifications), context.getString(R.string.product_notifications_summary)) {
+                            val ctx = requireContext()
+                            val intent = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                                android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+                            } else {
+                                android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:${ctx.packageName}"))
+                            }
+                            startActivity(intent)
+                        }
+                    },
+                )
             }
             addCategory(R.string.settings_group_data_manage) {
                 addPreference(R.string.ime_clip_settings) { findNavController().navigateWithAnim(NavigationRoute.Clipboard) }

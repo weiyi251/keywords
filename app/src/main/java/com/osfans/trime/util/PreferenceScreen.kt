@@ -34,7 +34,10 @@ fun Preference.setup(
     @DrawableRes icon: Int? = null,
     onClick: (() -> Unit)? = null,
 ) {
-    isSingleLineTitle = false
+    // 2026-12-12：单行偏好行以「标题左、值右」为准，标题必须单行 + 省略号。
+    // 设成 false 时框架会 setSingleLine(false)，反过来覆盖 XML 的 maxLines=1——
+    // 长摘要一挤，标题就竖排成两行（「隐私/策略」）。
+    isSingleLineTitle = true
     setTitle(title)
     setSummary(summary)
     if (icon == null) {
