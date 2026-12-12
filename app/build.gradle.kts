@@ -238,6 +238,14 @@ android {
 
             resValue("string", "trime_app_name", "@string/app_name_debug")
         }
+        // 发布预览包（2026-12-12）：与 debug 同包名、同签名，但 `debuggable=false`。
+        // 系统会给 debuggable 的包自动加「（调试）」角标，用户要求桌面只显示「键词」。
+        create("preview") {
+            initWith(getByName("debug"))
+            isDebuggable = false
+            resValue("string", "trime_app_name", "@string/app_name_debug")
+            matchingFallbacks += listOf("debug")
+        }
         create("regression") {
             initWith(getByName("debug"))
             resValue("string", "trime_app_name", "键词（隔离测试）")

@@ -26,6 +26,15 @@ open class NativeBaseConventionPlugin : Plugin<Project> {
                         if (!withLua) {
                             arguments("-DTRIME_WITH_LUA=OFF")
                         }
+                        // OpenCC 的数据生成用 FindPythonInterp 找解释器；Gradle 进程的 PATH
+                        // 里通常没有 python（Windows 上是空壳），新变体首次 configure 会直接失败。
+                        // 把 dev.py 已设好的 PYTHON 显式传进去，debug/preview 都能复用。
+                        val python =
+                            System.getenv("PYTHON")?.takeIf { it.isNotBlank() }
+                                ?: target.providers.gradleProperty("python.executable").orNull
+                        if (!python.isNullOrBlank()) {
+                            arguments("-DPYTHON_EXECUTABLE=$python")
+                        }
                     }
                 }
             }
