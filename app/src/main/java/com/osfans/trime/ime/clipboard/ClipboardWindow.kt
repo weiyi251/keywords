@@ -11,6 +11,7 @@ import android.graphics.Typeface
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
@@ -105,6 +106,11 @@ class ClipboardWindow(private val initialTab: Int = 0) : BoardWindow.BarBoardWin
                 AppUtils.launchClipEdit(context, id, ClipEditActivity.FROM_CLIPBOARD)
             }
 
+            override fun onViewFullText(bean: DatabaseBean) {
+                val text = bean.text ?: return
+                showFullText(text)
+            }
+
             override fun onShare(bean: DatabaseBean) {
                 val text = bean.text ?: return
                 launchTextSharing(text)
@@ -139,6 +145,11 @@ class ClipboardWindow(private val initialTab: Int = 0) : BoardWindow.BarBoardWin
 
             override fun onEdit(id: Int) {
                 AppUtils.launchClipEdit(context, id, ClipEditActivity.FROM_COLLECTION)
+            }
+
+            override fun onViewFullText(bean: DatabaseBean) {
+                val text = bean.text ?: return
+                showFullText(text)
             }
 
             override fun onPin(id: Int) {
@@ -438,6 +449,42 @@ class ClipboardWindow(private val initialTab: Int = 0) : BoardWindow.BarBoardWin
             }
             dialog.onNegative()
         }
+        service.showDialog(dialog)
+    }
+
+    /**
+     * 列表里一段长文本只显示前 4 行；这里用可滚动的卡片显示全文（2026-12-12）。
+     * 文本设为可选中，方便用户只复制其中一段。
+     */
+    private fun showFullText(text: String) {
+        val body =
+            TextView(context).apply {
+                setText(text)
+                textSize = 15f
+                setTextColor(ContextCompat.getColor(context, R.color.keywords_cocoa))
+                setTextIsSelectable(true)
+                setPadding(dp(2), dp(2), dp(2), dp(2))
+            }
+        val screenHeight = context.resources.displayMetrics.heightPixels
+        val scroll =
+            ScrollView(context).apply {
+                addView(
+                    body,
+                    LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                    ),
+                )
+                layoutParams =
+                    LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        (screenHeight * 0.45f).toInt().coerceIn(dp(180), dp(420)),
+                    )
+            }
+        val dialog =
+            AppDialog.build(context, context.getString(R.string.keywords_clip_view_full)) { dialog ->
+                dialog.content.addView(scroll)
+            }
         service.showDialog(dialog)
     }
 

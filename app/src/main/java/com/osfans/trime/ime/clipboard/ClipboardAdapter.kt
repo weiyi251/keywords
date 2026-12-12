@@ -37,6 +37,10 @@ abstract class ClipboardAdapter(
                 ): Boolean = oldItem == newItem
             }
 
+        /** 列表里只显示 4 行/每行 128 字；超过就必须给「查看全文」入口。 */
+        private fun isTruncated(str: String): Boolean =
+            str.length > 4 * 128 || str.count { it == '\n' } >= 4
+
         private fun excerptText(
             str: String,
             lines: Int = 4,
@@ -88,6 +92,12 @@ abstract class ClipboardAdapter(
                 val iconTint = ctx.styledColor(android.R.attr.colorControlNormal)
                 menu.item(R.string.edit, R.drawable.ic_baseline_edit_24, iconTint) {
                     onEdit(bean.id)
+                }
+                // 列表正文被截成 4 行，长段内容需要能完整看一眼（2026-12-12）。
+                if (isTruncated(bean.text.orEmpty())) {
+                    menu.item(R.string.keywords_clip_view_full, R.drawable.ic_baseline_text_fields_24, iconTint) {
+                        onViewFullText(bean)
+                    }
                 }
                 menu.item(R.string.share, R.drawable.ic_baseline_share_24, iconTint) {
                     onShare(bean)
@@ -157,6 +167,9 @@ abstract class ClipboardAdapter(
     open fun onUnpin(id: Int) {}
 
     abstract fun onEdit(id: Int)
+
+    /** 查看被列表截断的全文（默认不处理；由 ClipboardWindow 弹卡片）。 */
+    open fun onViewFullText(bean: DatabaseBean) {}
 
     abstract fun onShare(bean: DatabaseBean)
 

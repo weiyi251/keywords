@@ -287,6 +287,7 @@
     <string name="keywords_clipboard_empty">Copied text will appear here.\nTap to paste; hold to pin or save as a phrase.</string>
     <string name="keywords_clipboard_paused">Clipboard history is paused. Enable it in clipboard settings to save new copies.</string>
     <string name="keywords_clip_category_all">All</string>
+    <string name="keywords_clip_view_full">View full text</string>
     <string name="keywords_clip_category_add">New category</string>
     <string name="keywords_clip_category_name">Category name</string>
     <string name="keywords_clip_category_rename">Rename category</string>

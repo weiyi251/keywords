@@ -279,6 +279,7 @@
     <string name="keywords_clip_category_delete">刪除分類</string>
     <string name="keywords_clip_category_delete_confirm">刪除分類後，其中的內容退回未分類。</string>
     <string name="keywords_clip_category_exists">已有同名分類</string>
+    <string name="keywords_clip_view_full">查看全文</string>
     <string name="keywords_clip_category_empty">這個分類還沒有內容</string>
     <string name="keywords_categorize">歸類到…</string>
     <string name="keywords_uncategorized">未分類</string>
