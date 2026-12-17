@@ -73,6 +73,10 @@ import splitties.views.dsl.core.verticalLayout
 import splitties.views.dsl.core.view
 import splitties.views.dsl.core.wrapContent
 import splitties.views.horizontalPadding
+import kotlin.math.ceil
+
+/** 候选字实际测量与格子宽之间的余量：吸收 float→Int 舍入与字形墨迹外溢。 */
+private const val CANDIDATE_TEXT_FIT_SAFETY_PX = 2
 
 class CandidateItemUi internal constructor(
     override val ctx: Context,
@@ -163,6 +167,8 @@ class CandidateItemUi internal constructor(
     private var viewportWidth = 0
     private var viewportContentWidth = 0
     private var viewportFollowTail = false
+    /** 上次排版用的 readableSourceViewport；展开视图据此决定 scaleMode，变了必须重排。 */
+    private var viewportSourceMode = false
     private var viewportGeneration = 0
 
     @Keep
@@ -465,10 +471,15 @@ class CandidateItemUi internal constructor(
 
     private fun renderCandidateText(item: CandidateProto) {
         root.contentDescription = item.text
-        // 一律走 Proportional：装得下时原字号不缩，装不下（长首格/整句格/高亮格）才按比例缩进格宽。
-        // 以前高亮首格与整句格用 Mode.None，超宽直接溢出被候选栏右边缘裁掉半截字——
-        // 那是「第一个候选词汉字显示不全」的根因（2026-12-13）。
-        text.scaleMode = AutoScaleTextView.Mode.Proportional
+        // 紧凑候选栏里候选格格宽由排版端按候选字自然宽给足，格子比栏宽就让整栏
+        // 向右延伸横向滚动，绝不在格内缩字号或裁切（2026-12-17 用户口径）。
+        // 只有展开视图固定三列网格，非整句格才保留按比例缩字号兜底。
+        text.scaleMode =
+            if (!isExpanded || readableSourceViewport) {
+                AutoScaleTextView.Mode.None
+            } else {
+                AutoScaleTextView.Mode.Proportional
+            }
         text.gravity = if (alignsLeft()) Gravity.LEFT or Gravity.CENTER_VERTICAL else itemGravity
         alignReadableSource()
         text.text = item.text
@@ -478,8 +489,8 @@ class CandidateItemUi internal constructor(
     /**
      * 格内水平对齐：**一律靠左**（2026-10-15 用户拍板「确保候选词靠左显示」）。
      *
-     * 旧实现靠左挂在旧的 readableSource 判据上（含「只有第 1 格为真」），于是同一个候选
-     * 会因为高亮挪到第 2 格而从靠左翻成居中：用户看到的就是「候选词偶尔还是会居中」。
+     * 对齐独立于缩字号判据，不随高亮或第几格变化；原先靠左挂在含「只有第 1 格为真」
+     * 的判据上，同一个候选会因为高亮挪到第 2 格而从靠左翻成居中。
      */
     private fun alignsLeft(): Boolean = true
 
@@ -511,16 +522,22 @@ class CandidateItemUi internal constructor(
         text.isSingleLine = true
         text.maxWidth = Int.MAX_VALUE
         text.gravity = if (alignsLeft()) Gravity.LEFT or Gravity.CENTER_VERTICAL else itemGravity
+        // 展开视图的 scaleMode 由 readableSourceViewport 决定（见 renderCandidateText）；
+        // 它以前没进 changed 判断：格子被复用时状态翻了，宽度和文本都没变 →
+        // 提前返回 → scaleMode 停在上一轮的值，同一行里就会出现「有的字大、有的字小」（2026-11-15 修）。
+        val sourceMode = readableSourceViewport
         val changed =
             viewportSource != item.text ||
                 viewportWidth != width ||
                 viewportContentWidth != desiredWidth ||
-                viewportFollowTail != followSourceTail
+                viewportFollowTail != followSourceTail ||
+                viewportSourceMode != sourceMode
         if (!changed) return // A translation arriving must not disturb manual inspection of the source.
         viewportSource = item.text
         viewportWidth = width
         viewportContentWidth = desiredWidth
         viewportFollowTail = followSourceTail
+        viewportSourceMode = sourceMode
         val generation = ++viewportGeneration
         if (candidateContentTouch.layoutParams.width != desiredWidth) {
             candidateContentTouch.layoutParams = candidateContentTouch.layoutParams.apply { this.width = desiredWidth }
@@ -551,7 +568,40 @@ class CandidateItemUi internal constructor(
         boundCompactTranslation = compactTranslation
         readableSourceViewport = false
         followSourceTail = false
+        ensureCandidateTextFits(item)
         render(item, highlighted, presentation)
+    }
+
+    /**
+     * 用候选字真正绘制时那把 Paint 再复核一次格子宽度。
+     *
+     * 排版端（CompactCandidateDelegate）用另一份 TextPaint 预算格宽；只要字体/字号/回退字体
+     * 有任何偏差（例如运行中改过系统字体缩放、主题字体缓存），预算出来的格子就可能比
+     * 实际排版的汉字窄，Mode.None 下末字会被 View 边界裁掉。这里以视图自己的 Paint 为准，
+     * 格子不够宽就当场撑开（整栏横向滚动看全），不缩字号也不裁字。
+     */
+    private fun ensureCandidateTextFits(item: CandidateProto) {
+        val params = root.layoutParams ?: return
+        if (params.width <= 0) return
+        val textWidth = ceil(text.paint.measureText(item.text)).toInt() + CANDIDATE_TEXT_FIT_SAFETY_PX
+        val commentWidth =
+            if (item.comment.isEmpty()) {
+                0
+            } else {
+                ceil(comment.paint.measureText(item.comment)).toInt() + ctx.dp(1)
+            }
+        val contentWidth =
+            when (commentPosition) {
+                GeneralStyle.CommentPosition.RIGHT -> textWidth + commentWidth
+                GeneralStyle.CommentPosition.TOP,
+                GeneralStyle.CommentPosition.OVERLAY,
+                -> maxOf(textWidth, commentWidth)
+            }
+        val required = contentWidth + ctx.dp(theme.generalStyle.candidatePadding) * 2
+        if (params.width < required) {
+            params.width = required
+            root.layoutParams = params
+        }
     }
 
     @SuppressLint("UseKtx")
@@ -574,6 +624,16 @@ class CandidateItemUi internal constructor(
         comment.text = commentText
         comment.setTextColor(cColor)
         comment.isVisible = commentText.isNotEmpty()
+        if (commentPosition == GeneralStyle.CommentPosition.RIGHT) {
+            // 注释为空时要把 text→comment 的 1dp 间隔归零：GONE 的注释仍参与约束链，
+            // 留着间隔会让链比格内可用宽多出几像素，把末字挤出 TextView 被裁掉。
+            val commentParams = comment.layoutParams as? ConstraintLayout.LayoutParams
+            val gap = if (commentText.isEmpty()) 0 else ctx.dp(1)
+            if (commentParams != null && commentParams.marginStart != gap) {
+                commentParams.marginStart = gap
+                comment.layoutParams = commentParams
+            }
+        }
 
         // 译文取哪一条、要不要因模式藏掉、词书有没有揭示，都在排版端判完了随格子一起给；
         // 展开视图没有排版端参与，用的就是 presentation 里词典那条，高亮格也一样显示。

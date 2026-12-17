@@ -7,25 +7,24 @@ package com.osfans.trime.ime.candidates.compact
 
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldNotContain
 import java.io.File
 
 /**
- * 长中文候选词「显示不全」的守卫（2026-12-08）。
+ * 长中文候选词「显示不全」的守卫（2026-12-08，2026-12-17 改为自然宽不夹取）。
  *
- * 用户反馈：偶尔候选栏不跟随候选词的长度扩大，长词右边被切掉。
- * 根因是非高亮格的内容宽度被 [COMPACT_CANDIDATE_MAX_WIDTH_DP] 硬夹住，
- * 而只有首选格（primary=true）才不设上限。长词一旦不是首选，就被压到上限宽度，
- * 横向滚动的兜底又未必跟到尾部，于是看起来「显示不全」。
+ * 用户反馈：候选词右边被切掉，而且「好多都是两个字，第二个字就不显示」。
+ * 旧实现把非高亮格内容宽度硬夹在 [COMPACT_CANDIDATE_MAX_WIDTH_DP] 以内，
+ * 超出的部分只能靠缩字号或裁切兜底；2026-12-17 用户明确否决缩字号和裁切：
+ * 「字多的话候选框就加宽就行了，反正可以一直向右延伸」。
  *
- * 修法：把上限放宽到能容纳常见长词（4~6 字），同时保留单行布局的收敛逻辑。
- * 这里既测纯函数的宽度算式，也用源码守卫钉住常量没有被调回去。
+ * 因此候选字内容宽度不再设上限，只保底 [CompactCellWidthMetrics.minimumWidth]。
  */
 class CompactCandidateCellWidthTest :
     StringSpec({
         val metrics =
             CompactCellWidthMetrics(
                 minimumWidth = 48,
-                contentMaximumWidth = 200,
                 translationMaximumWidth = 160,
                 contentPadding = 10,
                 translationPadding = 10,
@@ -35,16 +34,16 @@ class CompactCandidateCellWidthTest :
             compactCandidateCellWidth(metrics, contentWidth = 60, translationRequiredWidth = 0, primary = false) shouldBe 80
         }
 
-        "长词在上限内按自然宽度撑开，不被压到最小值" {
-            // 6 个汉字 × 约 28px ≈ 168 + 内边距 20 = 188，在 200 上限内完整显示。
+        "长词按自然宽撑开，不会被压到最小值" {
+            // 6 个汉字 × 约 28px ≈ 168 + 内边距 20 = 188，完整显示。
             compactCandidateCellWidth(metrics, contentWidth = 168, translationRequiredWidth = 0, primary = false) shouldBe 188
         }
 
-        "超过上限的内容被夹住，交给横向滚动兜底（不无限撑开）" {
-            compactCandidateCellWidth(metrics, contentWidth = 400, translationRequiredWidth = 0, primary = false) shouldBe 200
+        "超过 200dp 的长词也不夹宽，候选格按自然宽一直向右延伸" {
+            compactCandidateCellWidth(metrics, contentWidth = 400, translationRequiredWidth = 0, primary = false) shouldBe 420
         }
 
-        "首选格仍不设上限，整句译文能完整撑开" {
+        "首选格同样不设上限，整句也能完整撑开" {
             compactCandidateCellWidth(metrics, contentWidth = 400, translationRequiredWidth = 0, primary = true) shouldBe 420
         }
 
@@ -56,9 +55,11 @@ class CompactCandidateCellWidthTest :
             compactCandidateCellWidth(metrics, contentWidth = 0, translationRequiredWidth = 0, primary = false) shouldBe 48
         }
 
-        "源码守卫：非首选格上限已放宽到 200dp，不再是最初的 112dp" {
-            val src = File("src/main/java/com/osfans/trime/ime/candidates/compact/CompactCandidateDelegate.kt").readText()
-            val cap = Regex("""COMPACT_CANDIDATE_MAX_WIDTH_DP\s*=\s*(\d+)""").find(src)?.groupValues?.get(1)
-            ((cap?.toIntOrNull() ?: 0) >= 180) shouldBe true
+        "源码守卫：候选字内容宽度不再有上限夹取" {
+            val src =
+                File("src/main/java/com/osfans/trime/ime/candidates/compact/CompactCandidateCellWidth.kt")
+                    .readText()
+            src shouldNotContain "contentCap"
+            src shouldNotContain "contentMaximumWidth"
         }
     })

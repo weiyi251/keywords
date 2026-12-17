@@ -33,22 +33,21 @@ class CandidateItemUiAlignmentTest :
 
         "所有候选格一律靠左，不因高亮挪到第几格而翻回居中（2026-10-15）" {
             val source = File(CANDIDATE_ITEM).readText()
-            // 旧行为：靠左挂在 readableSource 上，而它含 boundFirstCandidate（只有 position == 0 为真），
-            // 于是同一个候选会因高亮移到第 2 格而从靠左翻成居中——用户报的「候选词偶尔还是会居中」。
-            // 现在对齐由独立的 alignsLeft() 决定，且恒为真；缩字号仍走 readableSource()。
+            // 旧行为：靠左挂在含「只有第 1 格为真」的判据上，同一个候选会因高亮移到第 2 格
+            // 而从靠左翻成居中——用户报的「候选词偶尔还是会居中」。
+            // 现在对齐由独立的 alignsLeft() 决定，且恒为真。
             source shouldContain "private fun alignsLeft(): Boolean = true"
             source shouldContain "private val itemGravity = Gravity.LEFT or Gravity.CENTER_VERTICAL"
-            // 三处对齐点都必须问 alignsLeft，不能再问 readableSource
+            // 三处对齐点都必须问 alignsLeft，不能挂在缩字号判据上
             source shouldContain
                 "text.gravity = if (alignsLeft()) Gravity.LEFT or Gravity.CENTER_VERTICAL else itemGravity"
             source shouldContain
                 "if (alignsLeft()) Gravity.LEFT or Gravity.TOP else Gravity.CENTER_HORIZONTAL or Gravity.TOP"
-            Regex("(text|translation)\\.gravity = if \\(readableSource\\(\\)\\)")
+            Regex("(text|translation)\\.gravity = if \\(readable(Source|SourceViewport)")
                 .containsMatchIn(source) shouldBe false
-            // 缩字号统一用 Proportional：装得下不缩，装不下（长首格/整句格/非高亮格）缩进格宽，
-            // 不再让高亮首格用 Mode.None 溢出被候选栏裁字（2026-12-13）。
-            source shouldContain "text.scaleMode = AutoScaleTextView.Mode.Proportional"
-            source shouldNotContain "AutoScaleTextView.Mode.None"
+            // 2026-12-17 用户口径：紧凑候选栏一律不缩字号，候选格按自然宽向右延伸；
+            // 只有展开视图非整句格保留 Proportional 兜底。
+            source shouldContain "if (!isExpanded || readableSourceViewport)"
         }
 
         "注释位三档都靠左，不留 centerHorizontally 把字推回中间" {

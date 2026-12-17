@@ -38,7 +38,6 @@ import java.io.File
  */
 private val cellMetrics = CompactCellWidthMetrics(
     minimumWidth = COMPACT_CANDIDATE_MIN_WIDTH_DP,
-    contentMaximumWidth = COMPACT_CANDIDATE_MAX_WIDTH_DP,
     translationMaximumWidth = CANDIDATE_TRANSLATION_MAX_WIDTH_DP,
     contentPadding = 10,
     translationPadding = 10,
@@ -233,12 +232,11 @@ class BilingualCandidatePresenterTest :
                 .map { it.candidate.text } shouldBe listOf("是", "时", "世界")
         }
 
-        "compact candidate width is driven by the primary row and clamped" {
+        "compact candidate width uses natural content width without an upper clamp" {
             COMPACT_CANDIDATE_MIN_WIDTH_DP shouldBe 48
             COMPACT_CANDIDATE_MAX_WIDTH_DP shouldBe 200
             COMPACT_CANDIDATE_HORIZONTAL_PADDING_DP shouldBe 10
 
-            // 无译词（translationRequiredWidth = 0）时就是旧的那条「自然宽夹进上下限」
             compactCandidateCellWidth(
                 metrics = cellMetrics,
                 contentWidth = 10,
@@ -251,18 +249,19 @@ class BilingualCandidatePresenterTest :
                 translationRequiredWidth = 0,
                 primary = false,
             ) shouldBe 64
+            // 候选字内容不夹宽：长词按自然宽撑开，不能缩字号也不能裁切（2026-12-17）
             compactCandidateCellWidth(
                 metrics = cellMetrics,
                 contentWidth = 400,
                 translationRequiredWidth = 0,
                 primary = false,
-            ) shouldBe COMPACT_CANDIDATE_MAX_WIDTH_DP
+            ) shouldBe 420
         }
 
         "三档模式的格子量宽完全一样，只有取哪条译文不同" {
             // 整句优先以前不给普通格让宽（译文挂在整句条上），统一成格内译文后三档共用一套排版
             // 旧的 maximumWidth 参数同时夹候选字和译词，所以这一组两个上限都填 112
-            val sharedCapMetrics = cellMetrics.copy(contentMaximumWidth = 112, translationMaximumWidth = 112)
+            val sharedCapMetrics = cellMetrics.copy(translationMaximumWidth = 112)
             val hint = CompactTranslationHint("hello world", 150)
 
             compactCandidateCellWidth(
@@ -285,7 +284,7 @@ class BilingualCandidatePresenterTest :
             ) shouldBe 64
         }
 
-        "超长首格夹到栏宽：不再比候选栏宽而被右边缘裁掉半截字" {
+        "超长首格不夹宽：它自己就超出栏宽，后面的候选不再硬塞进来" {
             val source = "我爱你明天晚上我们一起去吃饭然后去公园散步".repeat(8)
             val candidates = arrayOf(
                 CandidateProto(text = source, comment = "", label = ""),
@@ -295,12 +294,11 @@ class BilingualCandidatePresenterTest :
             val cells = fitCompactCandidateRow(candidates, availableWidth = 300) {
                 it.candidate.text.length * 20 + 20
             }
-            // 2026-12-13：首格自然宽远超栏宽时夹到栏宽；候选字由 Proportional 缩字号兜底，
-            // 不再让 RecyclerView 在右边缘把末尾汉字裁掉（用户报「第一个候选词汉字显示不全」）。
+            // 以前这里会被夹成「只剩一格、宽 300」；现在首格照自己的宽度排，
             // 后面的格子塞不进剩余空间就留给追加批次（滑到行尾时补上），不丢。
-            cells.map { it.width } shouldBe listOf(300)
+            cells.map { it.width } shouldBe listOf(source.length * 20 + 20)
             cells.first().item.candidate.text shouldBe source
-            cells.sumOf { it.width } shouldBe 300
+            (cells.sumOf { it.width } > 300) shouldBe true
         }
 
         "译词显示只判一次：排版端给什么就显示什么，展开视图用词典那条" {
@@ -366,13 +364,13 @@ class BilingualCandidatePresenterTest :
                 translationRequiredWidth = 88,
                 primary = false,
             ) shouldBe 88
-            // 宽格：候选字被夹到上限，比译词的 88 还宽，译词也不反噬自然宽
+            // 宽格：候选字按自然宽撑开，比译词的 88 还宽，译词也不反噬自然宽
             compactCandidateCellWidth(
                 metrics = cellMetrics,
                 contentWidth = 400,
                 translationRequiredWidth = 88,
                 primary = false,
-            ) shouldBe COMPACT_CANDIDATE_MAX_WIDTH_DP
+            ) shouldBe 420
         }
 
         "候选数由栏宽决定：栏越宽放的格数越多，装不下的那个留给追加批次" {
@@ -395,16 +393,16 @@ class BilingualCandidatePresenterTest :
                 .map { it.item.candidate.text } shouldBe listOf("你好", "妳好", "逆号", "拟好")
         }
 
-        "行首候选格按自然宽排，但最宽不超过整行" {
+        "行首候选格按自然宽排，不再夹到整行" {
             val candidates = arrayOf(
                 CandidateProto(text = "这是一个很长的候选词", comment = "", label = ""),
                 CandidateProto(text = "你好", comment = "", label = ""),
             ).toCompactCandidateItems()
 
-            // 第一格自然宽 400 超过行宽 260：夹到行宽 260，后面的格子这一屏不再往里塞
+            // 第一格自然宽 400 超过行宽 260：首格不夹宽，后面的格子这一屏不再往里塞
             fitCompactCandidateRow(candidates, availableWidth = 260) { item ->
                 if (item === candidates.first()) 400 else 64
-            }.map { it.width } shouldBe listOf(260)
+            }.map { it.width } shouldBe listOf(400)
 
             // 没超宽时按内容给宽度，不是常驻整行
             fitCompactCandidateRow(candidates, availableWidth = 260) { item ->

@@ -72,13 +72,11 @@ import kotlin.math.roundToInt
 internal const val COMPACT_CANDIDATE_MIN_WIDTH_DP = 48
 
 /**
- * 非高亮候选格的内容宽度上限。
+ * 候选格内容宽度上限（已取消夹取，仅保留常量供译词预算使用）。
  *
- * 2026-12-08 从 112dp 放宽到 200dp：用户反馈长中文词偶尔显示不全。
- * 112dp 大约只够 4 个汉字，长词一旦不是首选就被夹住；横向滚动虽能兜底，
- * 但默认停在头部、用户看不到尾部，观感就是「候选栏没跟着词变长」。
- * 200dp 能容纳常见 6~7 字短语，单行装不下时由 [fitCompactCandidateRow] 停止续格、
- * 靠左右滑动看后面的词，不会把整栏撑出屏幕。
+ * 2026-12-08 从 112dp 放宽到 200dp；2026-12-17 用户明确要求「不要缩小字号、
+ * 不要裁切，字多就把候选框加宽、往右延伸」。`compactCandidateCellWidth` 现在
+ * 对候选字内容完全不夹宽，长词按自然宽撑开格子由候选栏横向滚动看全。
  */
 internal const val COMPACT_CANDIDATE_MAX_WIDTH_DP = 200
 internal const val COMPACT_CANDIDATE_HORIZONTAL_PADDING_DP = 10
@@ -188,10 +186,9 @@ private fun distributeWidth(
 
 /**
  * 一行候选的排版：**按栏宽能放几个就放几个**，放不下的那一个留到滚动后由追加批次补上。
- * 单格宽度夹到行宽以内（2026-12-13）：长首格（整句候选）以前按自然宽排，格子比候选栏还宽，
- * 首屏不滚动时超出右边缘的部分连字一起被 RecyclerView 裁掉，看起来就是「第一个候选词
- * 汉字显示不全」。现在首格最宽占满一行，装不下由 CandidateItemUi 的 Proportional 缩字号兜底。
- * 首屏不再吃用户设定的个数——那一档现在由宽度说了算；至少留一格，否则整条候选栏会空掉。
+ * 每格取自己的自然宽，**不缩、不丢、不夹到行宽**（2026-10-09 用户口径：装不下就往右延伸，
+ * 左右滑动看后面的候选词）。首屏不再吃用户设定的个数——那一档现在由宽度说了算。
+ * 至少留一格，哪怕它自己就超宽，否则整条候选栏会空掉。
  * 行宽还剩富余时照旧按 [translationLimits] 把富余分给格子，短候选那一栏看起来跟以前一样。
  */
 internal fun fitCompactCandidateRow(
@@ -205,8 +202,7 @@ internal fun fitCompactCandidateRow(
     val widths = ArrayList<Int>(candidates.size)
     var used = 0
     for (item in candidates) {
-        // 单格不得超过栏宽：超过就会在首屏被候选栏右边缘直接裁掉半截字。
-        val width = widthOf(item).coerceIn(1, availableWidth)
+        val width = widthOf(item).coerceAtLeast(1)
         if (selected.isNotEmpty() && used + width > availableWidth) break
         selected += item
         widths += width
@@ -397,7 +393,6 @@ class CompactCandidateDelegate : InputBroadcastReceiver {
     private val cellWidthMetrics by lazy {
         CompactCellWidthMetrics(
             minimumWidth = context.dp(COMPACT_CANDIDATE_MIN_WIDTH_DP),
-            contentMaximumWidth = context.dp(COMPACT_CANDIDATE_MAX_WIDTH_DP),
             translationMaximumWidth = context.dp(COMPACT_ADAPTIVE_TRANSLATION_MAX_WIDTH_DP),
             contentPadding = context.dp(theme.generalStyle.candidatePadding),
             translationPadding = context.dp(COMPACT_CANDIDATE_HORIZONTAL_PADDING_DP),

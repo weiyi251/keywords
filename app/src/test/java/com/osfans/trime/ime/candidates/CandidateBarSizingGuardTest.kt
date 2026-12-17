@@ -70,13 +70,20 @@ class CandidateBarSizingGuardTest :
             delegate.countOf("renderCandidates(") shouldBe 3
         }
 
-        "候选字一律用 Proportional 缩字号兜底，不许 Mode.None 溢出被裁" {
-            // 2026-12-13：以前高亮首格与整句格用 Mode.None，长候选词（整句）宽过候选栏时
-            // 直接溢出被右边缘裁掉半截字——用户报的「第一个候选词汉字显示不全」。
-            // 现在统一 Proportional：装得下原字号不缩，装不下才缩进格宽。
-            itemUi shouldContain "text.scaleMode = AutoScaleTextView.Mode.Proportional"
-            itemUi shouldNotContain "AutoScaleTextView.Mode.None"
-            itemUi shouldNotContain "private fun readableSource(): Boolean"
+        "决定字号的 readableSourceViewport 必须进 changed 判断" {
+            // 漏了它：展开视图格子复用时状态翻转，宽度和文本都没变 → 提前 return →
+            // scaleMode 停在旧值 → 同一行里有的字大有的字小。
+            itemUi shouldContain "val sourceMode = readableSourceViewport"
+            itemUi shouldContain "viewportSourceMode != sourceMode"
+            itemUi shouldContain "viewportSourceMode = sourceMode"
+            // 状态字段本身要在
+            itemUi shouldContain "private var viewportSourceMode = false"
+        }
+
+        "候选字的 scaleMode 确实由展开模式与 readableSourceViewport 决定" {
+            // 这条是上面那条的前提：展开视图非整句格仍看 readableSourceViewport 决定 scaleMode，
+            // 所以 sourceMode 必须继续进 changed 判断。
+            itemUi shouldContain "if (!isExpanded || readableSourceViewport)"
         }
 
         "changed 判断里四项旧状态一个都不能少" {
@@ -91,27 +98,53 @@ class CandidateBarSizingGuardTest :
                 itemUi shouldContain state
             }
         }
+
+        "紧凑候选栏一律不缩字号，格子按自然宽向右延伸" {
+            // 2026-12-17 用户口径：不要缩小字号、不要裁切，字多就把候选框加宽。
+            // 紧凑栏所有格 scaleMode = None；展开视图固定三列网格才保留 Proportional 兜底。
+            itemUi shouldContain "AutoScaleTextView.Mode.None"
+            itemUi shouldContain "if (!isExpanded || readableSourceViewport)"
+            itemUi shouldContain "AutoScaleTextView.Mode.Proportional"
+            // 首候选不再走单独的缩字号/宽度分支，避免「两字首候选丢第二个字」类回归
+            itemUi shouldNotContain "boundFirstCandidate"
+            itemUi shouldNotContain "firstCandidate"
+            // 注释为空时 text→comment 的间隔必须归零，别让 GONE 控件把末字挤出视口
+            itemUi shouldContain "commentParams.marginStart = gap"
+            // 视图用自己真正绘制的那把 Paint 复核格宽，不够就撑开格子——
+            // 两字首候选末字被裁的兜底：排版端与视图端字体/字号有偏差时也不裁字
+            itemUi shouldContain "ensureCandidateTextFits(item)"
+            itemUi shouldContain "text.paint.measureText(item.text)"
+            itemUi shouldContain "params.width = required"
+        }
     })
 
 /**
- * 纯 Kotlin 复刻 `changed` 判断的语义：排版输入变了就必须重排。
+ * 纯 Kotlin 复刻 `changed` 判断的语义：只要决定 scaleMode 的输入变了，
+ * 就必须重排。用来在 JVM 上钉住「复用格子切换高亮态会重排」这条行为。
  */
 private data class ViewportState(
     val source: String?,
     val width: Int,
     val contentWidth: Int,
     val followTail: Boolean,
+    val sourceMode: Boolean,
 )
 
 private fun needsRelayout(prev: ViewportState, next: ViewportState): Boolean =
     prev.source != next.source ||
         prev.width != next.width ||
         prev.contentWidth != next.contentWidth ||
-        prev.followTail != next.followTail
+        prev.followTail != next.followTail ||
+        prev.sourceMode != next.sourceMode
 
 class CandidateBarViewportRelayoutTest :
     StringSpec({
-        val base = ViewportState("你好", 240, 240, followTail = false)
+        val base = ViewportState("你好", 240, 240, followTail = false, sourceMode = false)
+
+        "只有高亮态变化也必须重排" {
+            // 这就是「字变小」的复现路径：文本与宽度都没变，只有 sourceMode 翻了。
+            needsRelayout(base, base.copy(sourceMode = true)) shouldBe true
+        }
 
         "只有文本变化要重排" {
             needsRelayout(base, base.copy(source = "妳好")) shouldBe true
