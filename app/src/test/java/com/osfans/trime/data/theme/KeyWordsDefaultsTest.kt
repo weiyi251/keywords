@@ -241,17 +241,18 @@ class KeyWordsDefaultsTest :
             light["hilited_toolbar_icon_color"]?.int shouldBe 0x1d1d1f
             light["off_key_back_color"]?.int shouldBe 0xe8e8ea
             light["on_key_back_color"]?.int shouldBe 0x1d1d1f
-            dark["keyboard_back_color"]?.int shouldBe 0x24231f
-            dark["key_back_color"]?.int shouldBe 0x302d28
-            dark["key_border_color"]?.int shouldBe 0x45413a
+            // 2026-12-17 统一为黑白灰 + iOS 蓝（去掉绿/琥珀）。
+            dark["keyboard_back_color"]?.int shouldBe 0x1c1c1e
+            dark["key_back_color"]?.int shouldBe 0x2c2c2e
+            dark["key_border_color"]?.int shouldBe 0x48484a
             dark["key_shadow_color"]?.int shouldBe 0x66000000
             dark["key_highlight_color"]?.int shouldBe 0x24ffffff
-            dark["key_symbol_color"]?.int shouldBe 0x767c86
-            dark["off_key_symbol_color"]?.int shouldBe 0x767c86
-            dark["toolbar_icon_color"]?.int shouldBe 0x9298a2
-            dark["hilited_toolbar_icon_color"]?.int shouldBe 0xf0bd60
-            dark["off_key_back_color"]?.int shouldBe 0x354d41
-            dark["on_key_back_color"]?.int shouldBe 0xe0a947
+            dark["key_symbol_color"]?.int shouldBe 0x8e8e93
+            dark["off_key_symbol_color"]?.int shouldBe 0x8e8e93
+            dark["toolbar_icon_color"]?.int shouldBe 0x98989f
+            dark["hilited_toolbar_icon_color"]?.int shouldBe 0x0a84ff
+            dark["off_key_back_color"]?.int shouldBe 0x3a3a3c
+            dark["on_key_back_color"]?.int shouldBe 0x0a84ff
         }
 
         "layered key surface keeps the visual gutter inside a complete touch cell" {

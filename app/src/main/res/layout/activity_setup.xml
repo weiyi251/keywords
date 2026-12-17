@@ -32,6 +32,7 @@
             android:contentDescription="@string/quick_settings_brand_mascot"
             android:scaleType="centerCrop"
             android:src="@drawable/keyword_foreground"
+            android:tint="@color/keywords_header_foreground"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 

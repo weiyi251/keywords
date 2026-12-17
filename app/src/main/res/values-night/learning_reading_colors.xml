@@ -1,5 +1,6 @@
 <resources>
-    <color name="learning_word_ink">#64D8B5</color>
-    <color name="learning_meaning_ink">#FFA686</color>
-    <color name="learning_link_ink">#8EBEFF</color>
+    <!-- 深色学习卡：白词、灰义、蓝链接（2026-12-17 统一为黑白灰 + 蓝） -->
+    <color name="learning_word_ink">#FFFFFF</color>
+    <color name="learning_meaning_ink">#A1A1A6</color>
+    <color name="learning_link_ink">#0A84FF</color>
 </resources>

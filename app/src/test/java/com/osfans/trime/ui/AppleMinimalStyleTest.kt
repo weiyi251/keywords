@@ -57,10 +57,11 @@ class AppleMinimalStyleTest :
             category shouldContain """android:layout_marginTop="20dp""""
         }
 
-        "描边颜色保持原值：曾因淡化导致浅色模式卡片看不清" {
+        "描边颜色保持可辨：曾因淡化导致浅色模式卡片看不清" {
             // 只减线宽、不改颜色。回退成 #E5E5EA 会重新引入「卡片轮廓看不见」。
+            // 深色 2026-12-17 由暖棕 #5A554C 换成中性灰 #48484A（黑白灰配色）。
             (COLORS_LIGHT.readText().contains("""<color name="keywords_card_stroke">#C7C7CC</color>""")) shouldBe true
-            (COLORS_NIGHT.readText().contains("""<color name="keywords_card_stroke">#5A554C</color>""")) shouldBe true
+            (COLORS_NIGHT.readText().contains("""<color name="keywords_card_stroke">#48484A</color>""")) shouldBe true
         }
 
         "偏好行标题保持自然宽度，摘要占剩余宽度，标题不被挤窄" {

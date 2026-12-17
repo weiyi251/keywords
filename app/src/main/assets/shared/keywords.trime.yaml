@@ -151,7 +151,7 @@ preset_color_schemes:
     back_color: 0xf5f5f7
     root_background: 0xf5f5f7
     keyboard_back_color: 0xe3e3e5
-    candidate_background: 0xfaf8f3
+    candidate_background: 0xf5f5f7
     candidate_border_color: 0xe3e3e5
     candidate_separator_color: 0xe3e3e5
     border_color: 0xe3e3e5
@@ -176,17 +176,17 @@ preset_color_schemes:
     on_key_symbol_color: 0xffffff
     hilited_key_back_color: 0xdedee0
     hilited_key_text_color: 0x1d1d1f
-    hilited_key_symbol_color: 0xe8ac43
+    hilited_key_symbol_color: 0x007aff
     hilited_off_key_back_color: 0xd0d0d3
     hilited_off_key_text_color: 0x1d1d1f
-    hilited_off_key_symbol_color: 0xe8ac43
-    hilited_on_key_back_color: 0xe8ac43
-    hilited_on_key_text_color: 0x1d1d1f
+    hilited_off_key_symbol_color: 0x007aff
+    hilited_on_key_back_color: 0x007aff
+    hilited_on_key_text_color: 0xffffff
     hilited_on_key_symbol_color: 0xffffff
-    hilited_candidate_back_color: 0xdcece2
-    hilited_candidate_text_color: 0x367553
-    hilited_comment_text_color: 0x1d1d1f
-    hilited_back_color: 0xdcece2
+    hilited_candidate_back_color: 0xe5e5ea
+    hilited_candidate_text_color: 0x1d1d1f
+    hilited_comment_text_color: 0x6e6e73
+    hilited_back_color: 0xe5e5ea
     hilited_text_color: 0x1d1d1f
     preview_back_color: 0x1d1d1f
     preview_text_color: 0xffffff
@@ -196,48 +196,48 @@ preset_color_schemes:
     name: 键词深色
     author: KeyWords IME contributors
     light_scheme: default
-    back_color: 0x24231f
-    root_background: 0x1d1c19
-    keyboard_back_color: 0x24231f
-    candidate_background: 0x24231f
-    candidate_border_color: 0x45413a
-    candidate_separator_color: 0x45413a
-    border_color: 0x45413a
-    candidate_text_color: 0xf4ece2
-    comment_text_color: 0xc6b8aa
-    label_color: 0xc6b8aa
-    text_color: 0xf0bd60
-    text_back_color: 0x24231f
-    key_back_color: 0x302d28
-    key_border_color: 0x45413a
+    back_color: 0x1c1c1e
+    root_background: 0x1c1c1e
+    keyboard_back_color: 0x1c1c1e
+    candidate_background: 0x2c2c2e
+    candidate_border_color: 0x38383a
+    candidate_separator_color: 0x38383a
+    border_color: 0x38383a
+    candidate_text_color: 0xffffff
+    comment_text_color: 0x98989f
+    label_color: 0x98989f
+    text_color: 0x0a84ff
+    text_back_color: 0x2c2c2e
+    key_back_color: 0x2c2c2e
+    key_border_color: 0x48484a
     key_shadow_color: 0x66000000
     key_highlight_color: 0x24ffffff
-    key_text_color: 0xf4ece2
-    key_symbol_color: 0x767c86
-    off_key_back_color: 0x354d41
-    off_key_text_color: 0xf4ece2
-    off_key_symbol_color: 0x767c86
-    toolbar_icon_color: 0x9298a2
-    hilited_toolbar_icon_color: 0xf0bd60
-    on_key_back_color: 0xe0a947
-    on_key_text_color: 0x3d2c26
-    on_key_symbol_color: 0x3d2c26
-    hilited_key_back_color: 0x405b4b
+    key_text_color: 0xffffff
+    key_symbol_color: 0x8e8e93
+    off_key_back_color: 0x3a3a3c
+    off_key_text_color: 0xffffff
+    off_key_symbol_color: 0x8e8e93
+    toolbar_icon_color: 0x98989f
+    hilited_toolbar_icon_color: 0x0a84ff
+    on_key_back_color: 0x0a84ff
+    on_key_text_color: 0xffffff
+    on_key_symbol_color: 0xffffff
+    hilited_key_back_color: 0x3a3a3c
     hilited_key_text_color: 0xffffff
-    hilited_key_symbol_color: 0xd6e0ff
-    hilited_off_key_back_color: 0x465549
+    hilited_key_symbol_color: 0x0a84ff
+    hilited_off_key_back_color: 0x48484a
     hilited_off_key_text_color: 0xffffff
-    hilited_off_key_symbol_color: 0xd6e0ff
-    hilited_on_key_back_color: 0xf0bd60
-    hilited_on_key_text_color: 0x3d2c26
-    hilited_on_key_symbol_color: 0x3d2c26
-    hilited_candidate_back_color: 0x354d41
-    hilited_candidate_text_color: 0x9bd4bb
-    hilited_comment_text_color: 0xf0bd60
-    hilited_back_color: 0x354d41
-    hilited_text_color: 0xf0bd60
-    preview_back_color: 0xf4ece2
-    preview_text_color: 0x3d2c26
+    hilited_off_key_symbol_color: 0x0a84ff
+    hilited_on_key_back_color: 0x409cff
+    hilited_on_key_text_color: 0xffffff
+    hilited_on_key_symbol_color: 0xffffff
+    hilited_candidate_back_color: 0x3a3a3c
+    hilited_candidate_text_color: 0xffffff
+    hilited_comment_text_color: 0x98989f
+    hilited_back_color: 0x3a3a3c
+    hilited_text_color: 0x0a84ff
+    preview_back_color: 0xffffff
+    preview_text_color: 0x1c1c1e
     shadow_color: 0x000000
 
   keywords_mist:

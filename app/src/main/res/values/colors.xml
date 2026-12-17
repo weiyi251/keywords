@@ -10,70 +10,55 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <color name="red_A700">#D50000</color>
     <color name="red_400">#EF5350</color>
     <color name="yellow_800">#F9A825</color>
-    <color name="blue_500">#2196F3</color>
+    <color name="blue_500">#007AFF</color>
     <color name="grey_700">#616161</color>
 
-    <!-- 本色彩方案取自 Rime 官网（https://rime.im） -->
-    <color name="colorPrimary">#37393C</color> <!-- 浅主题色 -->
-    <color name="colorPrimaryDark">#2D2F30</color> <!-- 深主题色 -->
+    <!-- 界面走黑白灰，唯一强调色是 iOS 蓝（2026-12-17）。 -->
+    <color name="colorPrimary">#1C1C1E</color>
+    <color name="colorPrimaryDark">#000000</color>
 
-    <color name="toolbarForegroundColor">#FFFFFF</color>  <!-- 工具栏前景色 -->
+    <color name="toolbarForegroundColor">#FFFFFF</color>
 
-    <color name="keywords_product_accent">#1D1D1F</color>
+    <color name="keywords_product_accent">#007AFF</color>
     <!-- KeyWords settings home -->
-    <color name="keywords_page_background">#ECECF0</color>
+    <color name="keywords_page_background">#F2F2F7</color>
     <color name="keywords_surface">#FFFFFF</color>
-    <color name="keywords_brand_header">#1D1D1F</color>
-    <color name="keywords_brand_header_pressed">#2C2C2E</color>
+    <color name="keywords_brand_header">#1C1C1E</color>
+    <color name="keywords_brand_header_pressed">#3A3A3C</color>
     <color name="keywords_header_foreground">#FFFFFF</color>
-    <color name="keywords_honey">#1D1D1F</color>
-    <color name="keywords_honey_pressed">#2C2C2E</color>
+    <color name="keywords_honey">#007AFF</color>
+    <color name="keywords_honey_pressed">#0062CC</color>
     <color name="keywords_on_honey">#FFFFFF</color>
-    <color name="keywords_cocoa">#1D1D1F</color>
-    <color name="keywords_cocoa_secondary">#6E6E73</color>
+    <color name="keywords_cocoa">#1C1C1E</color>
+    <color name="keywords_cocoa_secondary">#8E8E93</color>
     <color name="keywords_divider">#E5E5EA</color>
     <!--
-      卡片描边（2026-11-15）。刻意比 keywords_divider 深一档：
-      分隔线是卡片**内部**的线，浅一点无妨；卡片描边要和页面底色拉开差距，
-      否则浅色主题下根本看不见（用户反馈「浅色模式小组卡片看不清」实测）。
-      对比度：本值 vs 白色卡片 = 1.68:1；原来的 #E5E5EA 只有 1.26:1。
+      卡片描边：比分隔线深一档，保证浅色主题下白卡与页面底有色差。
     -->
     <color name="keywords_card_stroke">#C7C7CC</color>
 
     <!-- 底部悬浮导航栏（2026-12-17）：玻璃底/描边/选中指示/文字 -->
     <color name="keywords_nav_glass">#E6FFFFFF</color>
     <color name="keywords_nav_stroke">#4DFFFFFF</color>
-    <color name="keywords_nav_indicator">#1A1D1D1F</color>
-    <color name="keywords_nav_selected">#1D1D1F</color>
-    <color name="keywords_nav_unselected">#8A8A8E</color>
-    <!--
-      色块描边（2026-11-15 加）。比卡片描边深两档：
-      「面板色调」默认是纯白，在纯白卡片上只用浅灰描边看不出边界，会被当成没画。
-    -->
+    <color name="keywords_nav_indicator">#1A1C1C1E</color>
+    <color name="keywords_nav_selected">#1C1C1E</color>
+    <color name="keywords_nav_unselected">#8E8E93</color>
+    <!-- 色块描边：比卡片描边深两档，纯白面板在白卡上也能看出边界。 -->
     <color name="keywords_swatch_stroke">#A0A0A8</color>
-    <color name="keywords_segment_surface">#F2F2F4</color>
-    <!--
-      分段控件选中胶囊（2026-12-11 HIG 审计）。
-      浅色下选中是白色胶囊；深色下不能复用 keywords_surface——它比轨道 #302D28 更暗，
-      未选中项反而「浮起」、选中项像被按下去（设计稿像素采样：选中 #292723 / 轨道 #302D28）。
-      深色改用 Apple 分段控件的选中灰 #636366，保证选中项比轨道更亮，且与选中文字 >= 4.5:1。
-    -->
+    <color name="keywords_segment_surface">#EFEFF4</color>
+    <!-- 选中胶囊：浅色白、深色 #636366，选中项比轨道亮且文字 >= 4.5:1。 -->
     <color name="keywords_segment_selected">#FFFFFF</color>
-    <color name="keywords_selection_surface">#E8E8ED</color>
-    <color name="keywords_segment_border">#E5E5EA</color>
+    <color name="keywords_selection_surface">#E5E5EA</color>
+    <color name="keywords_segment_border">#D1D1D6</color>
     <color name="keywords_switch_off">#D1D1D6</color>
     <color name="keywords_switch_thumb_color">#FFFFFF</color>
-    <!--
-      页内滑杆（2026-11-15）。进度条用产品强调色，拇指是白圆 + 描边。
-      这两条必须日夜各有值：只在 values 写一份，深色模式下白拇指会糊在 #302D28 的浅槽上。
-    -->
-    <color name="keywords_slider_progress">#1D1D1F</color>
+    <!-- 页内滑杆：进度用强调蓝，拇指白圆 + 描边。日夜各有值。 -->
+    <color name="keywords_slider_progress">#007AFF</color>
     <color name="keywords_slider_thumb_stroke">#B9B9BE</color>
-    <!-- 命中所选词书的译词强调色 -->
-    <color name="keywords_wordbook_highlight">#0A7CB2</color>
-    <!-- 高亮译词的备选颜色，索引与 WordbookHighlightColors.presets 一一对应 -->
-    <color name="keywords_wordbook_highlight_1">#1E874B</color>
-    <color name="keywords_wordbook_highlight_2">#C26700</color>
-    <color name="keywords_wordbook_highlight_3">#C0392B</color>
-    <color name="keywords_wordbook_highlight_4">#7A4DBF</color>
+    <!-- 命中所选词书的译词强调色（5 档全是蓝，深浅不同） -->
+    <color name="keywords_wordbook_highlight">#007AFF</color>
+    <color name="keywords_wordbook_highlight_1">#2F80ED</color>
+    <color name="keywords_wordbook_highlight_2">#4A9FF5</color>
+    <color name="keywords_wordbook_highlight_3">#6BB7F7</color>
+    <color name="keywords_wordbook_highlight_4">#9BD0FA</color>
 </resources>

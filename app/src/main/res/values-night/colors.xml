@@ -7,45 +7,42 @@ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 
 <resources>
-    <!-- KeyWords settings home -->
-    <color name="keywords_page_background">#1D1C19</color>
-    <color name="keywords_surface">#292723</color>
-    <color name="keywords_brand_header">#354D41</color>
-    <color name="keywords_brand_header_pressed">#6E9E88</color>
-    <color name="keywords_header_foreground">#F4ECE2</color>
-    <color name="keywords_honey">#E0A947</color>
-    <color name="keywords_honey_pressed">#F0BD60</color>
-    <color name="keywords_on_honey">#3D2C26</color>
-    <color name="keywords_cocoa">#F4ECE2</color>
-    <color name="keywords_cocoa_secondary">#C6B8AA</color>
-    <color name="keywords_divider">#45413A</color>
-    <!--
-      卡片描边（2026-11-15）。深色下卡片 #292723 本来就和页面底 #1D1C19 差 1.14:1，
-      描边要比分隔线更亮才看得出轮廓；vs 卡片 = 1.72:1。
-    -->
-    <color name="keywords_card_stroke">#5A554C</color>
+    <!-- KeyWords settings home（2026-12-17：黑白灰 + iOS 蓝，去掉绿/暖棕） -->
+    <color name="keywords_page_background">#1C1C1E</color>
+    <color name="keywords_surface">#2C2C2E</color>
+    <color name="keywords_brand_header">#1C1C1E</color>
+    <color name="keywords_brand_header_pressed">#3A3A3C</color>
+    <color name="keywords_header_foreground">#FFFFFF</color>
+    <color name="keywords_honey">#0A84FF</color>
+    <color name="keywords_honey_pressed">#409CFF</color>
+    <color name="keywords_on_honey">#FFFFFF</color>
+    <color name="keywords_cocoa">#FFFFFF</color>
+    <color name="keywords_cocoa_secondary">#98989F</color>
+    <color name="keywords_divider">#38383A</color>
+    <!-- 描边比分隔线更亮，保证深色卡片轮廓可辨。 -->
+    <color name="keywords_card_stroke">#48484A</color>
 
     <!-- 底部悬浮导航栏（2026-12-17）：深色玻璃 -->
-    <color name="keywords_nav_glass">#CC292723</color>
-    <color name="keywords_nav_stroke">#26F4ECE2</color>
-    <color name="keywords_nav_indicator">#33F4ECE2</color>
-    <color name="keywords_nav_selected">#F4ECE2</color>
-    <color name="keywords_nav_unselected">#9C8E80</color>
-    <color name="keywords_swatch_stroke">#8A8378</color>
-    <color name="keywords_segment_surface">#302D28</color>
-    <!-- 选中胶囊必须比轨道亮；#636366 vs #302D28 = 2.29:1，选中文字 #F4ECE2 压在上面 = 5.1:1 -->
+    <color name="keywords_nav_glass">#CC2C2C2E</color>
+    <color name="keywords_nav_stroke">#26FFFFFF</color>
+    <color name="keywords_nav_indicator">#33FFFFFF</color>
+    <color name="keywords_nav_selected">#FFFFFF</color>
+    <color name="keywords_nav_unselected">#98989F</color>
+    <color name="keywords_swatch_stroke">#8E8E93</color>
+    <color name="keywords_segment_surface">#1C1C1E</color>
+    <!-- 选中胶囊 #636366 比轨道亮，白字压上去 >= 4.5:1。 -->
     <color name="keywords_segment_selected">#636366</color>
-    <color name="keywords_selection_surface">#354D41</color>
-    <color name="keywords_segment_border">#4A504C</color>
-    <color name="keywords_switch_off">#686D69</color>
-    <color name="keywords_switch_thumb_color">#F4ECE2</color>
-    <!-- 页内滑杆：深色下进度用亮色、拇指描边压暗，白圆才不会在浅槽上糊掉 -->
-    <color name="keywords_slider_progress">#E0A947</color>
-    <color name="keywords_slider_thumb_stroke">#7A746B</color>
-    <!-- 命中所选词书的译词强调色：深色键盘底上要压得住黑色候选条 -->
-    <color name="keywords_wordbook_highlight">#7FC4F0</color>
-    <color name="keywords_wordbook_highlight_1">#7BD8A2</color>
-    <color name="keywords_wordbook_highlight_2">#FFB74D</color>
-    <color name="keywords_wordbook_highlight_3">#FF8A80</color>
-    <color name="keywords_wordbook_highlight_4">#C7A5FF</color>
+    <color name="keywords_selection_surface">#3A3A3C</color>
+    <color name="keywords_segment_border">#48484A</color>
+    <color name="keywords_switch_off">#39393D</color>
+    <color name="keywords_switch_thumb_color">#FFFFFF</color>
+    <!-- 页内滑杆：进度蓝，拇指白圆 + 灰描边。 -->
+    <color name="keywords_slider_progress">#0A84FF</color>
+    <color name="keywords_slider_thumb_stroke">#8E8E93</color>
+    <!-- 译词强调色：5 档都是蓝，深浅不同。 -->
+    <color name="keywords_wordbook_highlight">#0A84FF</color>
+    <color name="keywords_wordbook_highlight_1">#4DA3FF</color>
+    <color name="keywords_wordbook_highlight_2">#70B8FF</color>
+    <color name="keywords_wordbook_highlight_3">#96CCFF</color>
+    <color name="keywords_wordbook_highlight_4">#B8DBFF</color>
 </resources>
