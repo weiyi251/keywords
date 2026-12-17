@@ -159,13 +159,10 @@ class CandidateItemUi internal constructor(
     private var boundCompactTranslation: String? = null
     private var readableSourceViewport = false
     private var followSourceTail = false
-    private var boundFirstCandidate = false
     private var viewportSource: String? = null
     private var viewportWidth = 0
     private var viewportContentWidth = 0
     private var viewportFollowTail = false
-    /** 上次排版用的 [readableSource] 结果；它决定 scaleMode，变了必须重排。 */
-    private var viewportSourceMode = false
     private var viewportGeneration = 0
 
     @Keep
@@ -462,15 +459,16 @@ class CandidateItemUi internal constructor(
         restrictCompactTranslation = false
         readableSourceViewport = prioritizeSource
         followSourceTail = prioritizeSource
-        boundFirstCandidate = false
         boundCompactTranslation = null
         render(item, highlighted, presentation)
     }
 
     private fun renderCandidateText(item: CandidateProto) {
         root.contentDescription = item.text
-        // 高亮格与整句条下的第一格一样：候选字不缩字号，装不下交给 updateCandidateViewport 换行。
-        text.scaleMode = if (readableSource()) AutoScaleTextView.Mode.None else AutoScaleTextView.Mode.Proportional
+        // 一律走 Proportional：装得下时原字号不缩，装不下（长首格/整句格/高亮格）才按比例缩进格宽。
+        // 以前高亮首格与整句格用 Mode.None，超宽直接溢出被候选栏右边缘裁掉半截字——
+        // 那是「第一个候选词汉字显示不全」的根因（2026-12-13）。
+        text.scaleMode = AutoScaleTextView.Mode.Proportional
         text.gravity = if (alignsLeft()) Gravity.LEFT or Gravity.CENTER_VERTICAL else itemGravity
         alignReadableSource()
         text.text = item.text
@@ -478,21 +476,10 @@ class CandidateItemUi internal constructor(
     }
 
     /**
-     * 候选字不缩字号、靠左从头排——高亮格与整句条下的第一格走这套。
-     *
-     * 判据保留原样，**只管「缩不缩字号」**：非高亮格的格宽受排版端上限约束，
-     * 要靠 `Mode.Proportional` 缩字号兜住才不溢出裁切。对齐已从这条判据里摘出去，
-     * 见 [alignsLeft]。
-     */
-    private fun readableSource(): Boolean = readableSourceViewport || (!isExpanded && boundFirstCandidate && boundHighlighted)
-
-    /**
      * 格内水平对齐：**一律靠左**（2026-10-15 用户拍板「确保候选词靠左显示」）。
      *
-     * 与 [readableSource] 分开是因为两者管的事不同——那个决定缩不缩字号，
-     * 这个决定从哪边开始排。原先靠左挂在 readableSource 上，而它含
-     * `boundFirstCandidate`（只有 position == 0 为真），于是同一个候选会因为高亮
-     * 挪到第 2 格而从靠左翻成居中：用户看到的就是「候选词偶尔还是会居中」。
+     * 旧实现靠左挂在旧的 readableSource 判据上（含「只有第 1 格为真」），于是同一个候选
+     * 会因为高亮挪到第 2 格而从靠左翻成居中：用户看到的就是「候选词偶尔还是会居中」。
      */
     private fun alignsLeft(): Boolean = true
 
@@ -524,24 +511,16 @@ class CandidateItemUi internal constructor(
         text.isSingleLine = true
         text.maxWidth = Int.MAX_VALUE
         text.gravity = if (alignsLeft()) Gravity.LEFT or Gravity.CENTER_VERTICAL else itemGravity
-        // readableSource() 决定 scaleMode（见 renderCandidateText），它随
-        // readableSourceViewport / boundFirstCandidate / boundHighlighted 变化。
-        // 这三处以前没进 changed 判断：格子被复用时从「非高亮」换成「高亮」，
-        // 宽度和文本都没变 → 提前返回 → scaleMode 停在上一轮的值，
-        // 同一行里就会出现「有的字大、有的字小」（2026-11-15 修）。
-        val sourceMode = readableSource()
         val changed =
             viewportSource != item.text ||
                 viewportWidth != width ||
                 viewportContentWidth != desiredWidth ||
-                viewportFollowTail != followSourceTail ||
-                viewportSourceMode != sourceMode
+                viewportFollowTail != followSourceTail
         if (!changed) return // A translation arriving must not disturb manual inspection of the source.
         viewportSource = item.text
         viewportWidth = width
         viewportContentWidth = desiredWidth
         viewportFollowTail = followSourceTail
-        viewportSourceMode = sourceMode
         val generation = ++viewportGeneration
         if (candidateContentTouch.layoutParams.width != desiredWidth) {
             candidateContentTouch.layoutParams = candidateContentTouch.layoutParams.apply { this.width = desiredWidth }
@@ -565,7 +544,6 @@ class CandidateItemUi internal constructor(
         highlighted: Boolean,
         presentation: CandidatePresentation,
         compactTranslation: String?,
-        firstCandidate: Boolean = false,
     ) {
         boundItem = item
         boundHighlighted = highlighted
@@ -573,7 +551,6 @@ class CandidateItemUi internal constructor(
         boundCompactTranslation = compactTranslation
         readableSourceViewport = false
         followSourceTail = false
-        boundFirstCandidate = firstCandidate
         render(item, highlighted, presentation)
     }
 

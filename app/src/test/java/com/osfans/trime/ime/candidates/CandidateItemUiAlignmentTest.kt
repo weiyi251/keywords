@@ -45,9 +45,10 @@ class CandidateItemUiAlignmentTest :
                 "if (alignsLeft()) Gravity.LEFT or Gravity.TOP else Gravity.CENTER_HORIZONTAL or Gravity.TOP"
             Regex("(text|translation)\\.gravity = if \\(readableSource\\(\\)\\)")
                 .containsMatchIn(source) shouldBe false
-            // 缩字号不能跟着改成恒不缩：非高亮格格宽有上限，得靠 Proportional 兜住才不溢出
-            source shouldContain
-                "text.scaleMode = if (readableSource()) AutoScaleTextView.Mode.None else AutoScaleTextView.Mode.Proportional"
+            // 缩字号统一用 Proportional：装得下不缩，装不下（长首格/整句格/非高亮格）缩进格宽，
+            // 不再让高亮首格用 Mode.None 溢出被候选栏裁字（2026-12-13）。
+            source shouldContain "text.scaleMode = AutoScaleTextView.Mode.Proportional"
+            source shouldNotContain "AutoScaleTextView.Mode.None"
         }
 
         "注释位三档都靠左，不留 centerHorizontally 把字推回中间" {

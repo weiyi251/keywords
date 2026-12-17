@@ -86,7 +86,6 @@ internal class CompactCandidateViewAdapter(
             isHighlighted,
             item.presentation ?: defaultBilingualCandidatePresenter.present(candidate),
             item.compactTranslation,
-            firstCandidate = position == 0,
         )
         holder.text = candidate.text
         holder.comment = candidate.comment

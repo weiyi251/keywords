@@ -285,7 +285,7 @@ class BilingualCandidatePresenterTest :
             ) shouldBe 64
         }
 
-        "超长首格不夹宽：它自己就超出栏宽，后面的候选不再硬塞进来" {
+        "超长首格夹到栏宽：不再比候选栏宽而被右边缘裁掉半截字" {
             val source = "我爱你明天晚上我们一起去吃饭然后去公园散步".repeat(8)
             val candidates = arrayOf(
                 CandidateProto(text = source, comment = "", label = ""),
@@ -295,11 +295,12 @@ class BilingualCandidatePresenterTest :
             val cells = fitCompactCandidateRow(candidates, availableWidth = 300) {
                 it.candidate.text.length * 20 + 20
             }
-            // 以前这里会被夹成「只剩一格、宽 300」；现在首格照自己的宽度排，
+            // 2026-12-13：首格自然宽远超栏宽时夹到栏宽；候选字由 Proportional 缩字号兜底，
+            // 不再让 RecyclerView 在右边缘把末尾汉字裁掉（用户报「第一个候选词汉字显示不全」）。
             // 后面的格子塞不进剩余空间就留给追加批次（滑到行尾时补上），不丢。
-            cells.map { it.width } shouldBe listOf(source.length * 20 + 20)
+            cells.map { it.width } shouldBe listOf(300)
             cells.first().item.candidate.text shouldBe source
-            (cells.sumOf { it.width } > 300) shouldBe true
+            cells.sumOf { it.width } shouldBe 300
         }
 
         "译词显示只判一次：排版端给什么就显示什么，展开视图用词典那条" {
@@ -394,16 +395,16 @@ class BilingualCandidatePresenterTest :
                 .map { it.item.candidate.text } shouldBe listOf("你好", "妳好", "逆号", "拟好")
         }
 
-        "行首候选格按自然宽排，不再夹到整行" {
+        "行首候选格按自然宽排，但最宽不超过整行" {
             val candidates = arrayOf(
                 CandidateProto(text = "这是一个很长的候选词", comment = "", label = ""),
                 CandidateProto(text = "你好", comment = "", label = ""),
             ).toCompactCandidateItems()
 
-            // 第一格自然宽 400 超过行宽 260：首格不夹宽，后面的格子这一屏不再往里塞
+            // 第一格自然宽 400 超过行宽 260：夹到行宽 260，后面的格子这一屏不再往里塞
             fitCompactCandidateRow(candidates, availableWidth = 260) { item ->
                 if (item === candidates.first()) 400 else 64
-            }.map { it.width } shouldBe listOf(400)
+            }.map { it.width } shouldBe listOf(260)
 
             // 没超宽时按内容给宽度，不是常驻整行
             fitCompactCandidateRow(candidates, availableWidth = 260) { item ->

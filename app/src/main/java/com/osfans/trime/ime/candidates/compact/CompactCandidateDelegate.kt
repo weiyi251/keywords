@@ -188,9 +188,10 @@ private fun distributeWidth(
 
 /**
  * 一行候选的排版：**按栏宽能放几个就放几个**，放不下的那一个留到滚动后由追加批次补上。
- * 每格取自己的自然宽，**不缩、不丢、不夹到行宽**（2026-10-09 用户口径：装不下就往右延伸，
- * 左右滑动看后面的候选词）。首屏不再吃用户设定的个数——那一档现在由宽度说了算。
- * 至少留一格，哪怕它自己就超宽，否则整条候选栏会空掉。
+ * 单格宽度夹到行宽以内（2026-12-13）：长首格（整句候选）以前按自然宽排，格子比候选栏还宽，
+ * 首屏不滚动时超出右边缘的部分连字一起被 RecyclerView 裁掉，看起来就是「第一个候选词
+ * 汉字显示不全」。现在首格最宽占满一行，装不下由 CandidateItemUi 的 Proportional 缩字号兜底。
+ * 首屏不再吃用户设定的个数——那一档现在由宽度说了算；至少留一格，否则整条候选栏会空掉。
  * 行宽还剩富余时照旧按 [translationLimits] 把富余分给格子，短候选那一栏看起来跟以前一样。
  */
 internal fun fitCompactCandidateRow(
@@ -204,7 +205,8 @@ internal fun fitCompactCandidateRow(
     val widths = ArrayList<Int>(candidates.size)
     var used = 0
     for (item in candidates) {
-        val width = widthOf(item).coerceAtLeast(1)
+        // 单格不得超过栏宽：超过就会在首屏被候选栏右边缘直接裁掉半截字。
+        val width = widthOf(item).coerceIn(1, availableWidth)
         if (selected.isNotEmpty() && used + width > availableWidth) break
         selected += item
         widths += width

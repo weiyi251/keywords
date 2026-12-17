@@ -70,20 +70,13 @@ class CandidateBarSizingGuardTest :
             delegate.countOf("renderCandidates(") shouldBe 3
         }
 
-        "决定字号的 readableSource() 必须进 changed 判断" {
-            // 漏了它：格子复用切换高亮态时宽度和文本都没变 → 提前 return →
-            // scaleMode 停在旧值 → 同一行里有的字大有的字小。
-            itemUi shouldContain "val sourceMode = readableSource()"
-            itemUi shouldContain "viewportSourceMode != sourceMode"
-            itemUi shouldContain "viewportSourceMode = sourceMode"
-            // 状态字段本身要在
-            itemUi shouldContain "private var viewportSourceMode = false"
-        }
-
-        "候选字的 scaleMode 确实由 readableSource() 决定" {
-            // 这条是上面那条的前提：如果 scaleMode 不再看 readableSource()，
-            // 把 sourceMode 加进 changed 判断就成了无用代码。
-            itemUi shouldContain "text.scaleMode = if (readableSource())"
+        "候选字一律用 Proportional 缩字号兜底，不许 Mode.None 溢出被裁" {
+            // 2026-12-13：以前高亮首格与整句格用 Mode.None，长候选词（整句）宽过候选栏时
+            // 直接溢出被右边缘裁掉半截字——用户报的「第一个候选词汉字显示不全」。
+            // 现在统一 Proportional：装得下原字号不缩，装不下才缩进格宽。
+            itemUi shouldContain "text.scaleMode = AutoScaleTextView.Mode.Proportional"
+            itemUi shouldNotContain "AutoScaleTextView.Mode.None"
+            itemUi shouldNotContain "private fun readableSource(): Boolean"
         }
 
         "changed 判断里四项旧状态一个都不能少" {
@@ -98,42 +91,27 @@ class CandidateBarSizingGuardTest :
                 itemUi shouldContain state
             }
         }
-
-        "高亮格与整句格不缩字号，这是刻意的" {
-            // readableSource() 为真时 scaleMode = None：候选字保持原字号，
-            // 装不下交给换行/滚动，而不是把字缩小。缩小等于让用户看不清。
-            itemUi shouldContain "AutoScaleTextView.Mode.None"
-            itemUi shouldContain "private fun readableSource(): Boolean"
-        }
     })
 
 /**
- * 纯 Kotlin 复刻 `changed` 判断的语义：只要决定 scaleMode 的输入变了，
- * 就必须重排。用来在 JVM 上钉住「复用格子切换高亮态会重排」这条行为。
+ * 纯 Kotlin 复刻 `changed` 判断的语义：排版输入变了就必须重排。
  */
 private data class ViewportState(
     val source: String?,
     val width: Int,
     val contentWidth: Int,
     val followTail: Boolean,
-    val sourceMode: Boolean,
 )
 
 private fun needsRelayout(prev: ViewportState, next: ViewportState): Boolean =
     prev.source != next.source ||
         prev.width != next.width ||
         prev.contentWidth != next.contentWidth ||
-        prev.followTail != next.followTail ||
-        prev.sourceMode != next.sourceMode
+        prev.followTail != next.followTail
 
 class CandidateBarViewportRelayoutTest :
     StringSpec({
-        val base = ViewportState("你好", 240, 240, followTail = false, sourceMode = false)
-
-        "只有高亮态变化也必须重排" {
-            // 这就是「字变小」的复现路径：文本与宽度都没变，只有 sourceMode 翻了。
-            needsRelayout(base, base.copy(sourceMode = true)) shouldBe true
-        }
+        val base = ViewportState("你好", 240, 240, followTail = false)
 
         "只有文本变化要重排" {
             needsRelayout(base, base.copy(source = "妳好")) shouldBe true
