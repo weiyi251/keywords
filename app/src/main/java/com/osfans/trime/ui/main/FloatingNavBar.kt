@@ -190,19 +190,19 @@ internal class FloatingNavBar
     ): NavItem {
         val icon =
             ImageView(context).apply {
-                layoutParams = LinearLayout.LayoutParams(dp(21), dp(21))
+                layoutParams = LinearLayout.LayoutParams(dp(22), dp(22))
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 imageTintList = android.content.res.ColorStateList.valueOf(unselectedColor)
             }
         val label =
             TextView(context).apply {
                 text = context.getString(labelRes)
-                textSize = 10.5f
+                textSize = 10f
                 gravity = Gravity.CENTER
                 setTextColor(unselectedColor)
                 layoutParams =
                     LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
-                        topMargin = dp(2)
+                        topMargin = dp(4)
                     }
             }
         val root =
@@ -232,9 +232,9 @@ internal class FloatingNavBar
 
         const val ITEM_WIDTH_DP = 80
         const val BAR_HORIZONTAL_PADDING_DP = 6
-        const val BAR_RADIUS_DP = 29
-        const val INDICATOR_HEIGHT_DP = 46
-        const val INDICATOR_RADIUS_DP = 23
+        const val BAR_RADIUS_DP = 26
+        const val INDICATOR_HEIGHT_DP = 40
+        const val INDICATOR_RADIUS_DP = 20
         const val HIGHLIGHT_TOP = 0x18FFFFFF
     }
 }
