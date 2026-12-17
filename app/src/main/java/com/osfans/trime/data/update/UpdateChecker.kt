@@ -8,6 +8,7 @@ package com.osfans.trime.data.update
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -46,6 +47,8 @@ internal object UpdateChecker {
         val size: Long,
         val sha256: String?,
         val updatedAt: Long,
+        /** api.github.com 资产接口地址，仅在直链失败时回退。 */
+        val fallbackUrl: String = "",
     )
 
     private const val REPO = "weiyi251/keywords"
@@ -53,39 +56,46 @@ internal object UpdateChecker {
     suspend fun check(): Result<UpdateInfo> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val conn = open(API)
+                val conn = open(API, "application/vnd.github+json")
                 try {
                     if (conn.responseCode != HttpURLConnection.HTTP_OK) {
                         error("HTTP ${conn.responseCode}")
                     }
                     val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
-                    val assets = json.getJSONArray("assets")
-                    var apk: JSONObject? = null
-                    for (i in 0 until assets.length()) {
-                        val candidate = assets.getJSONObject(i)
-                        if (candidate.optString("name").endsWith(".apk")) {
-                            apk = candidate
-                            break
-                        }
-                    }
-                    val asset = requireNotNull(apk) { "release 中没有 APK" }
-                    // 走 api.github.com 的资产接口（Accept: octet-stream 会 302 到实际文件），
-                    // 不直接用 github.com 的 browser_download_url——部分网络只通 api 域名。
-                    val assetId = asset.optLong("id")
-                    UpdateInfo(
-                        version = json.optString("tag_name"),
-                        notes = json.optString("body"),
-                        pageUrl = json.optString("html_url"),
-                        downloadUrl = "https://api.github.com/repos/$REPO/releases/assets/$assetId",
-                        size = asset.optLong("size"),
-                        sha256 = asset.optString("digest").removePrefix("sha256:").takeIf { it.isNotEmpty() },
-                        updatedAt = parseIso(asset.optString("updated_at")),
-                    )
+                    parseRelease(json)
                 } finally {
                     conn.disconnect()
                 }
             }.onFailure { Timber.w(it, "UpdateChecker: check failed") }
         }
+
+    internal fun parseRelease(json: JSONObject): UpdateInfo {
+        val assets = json.getJSONArray("assets")
+        var apk: JSONObject? = null
+        for (i in 0 until assets.length()) {
+            val candidate = assets.getJSONObject(i)
+            if (candidate.optString("name").endsWith(".apk")) {
+                apk = candidate
+                break
+            }
+        }
+        val asset = requireNotNull(apk) { "release 中没有 APK" }
+        // 2026-12-17：优先用 release 给的 github.com 直链（browser_download_url），
+        // 实测应用内直接走 API 资产接口更慢；部分网络只通 api 域名，保留它作回退。
+        val assetId = asset.optLong("id")
+        val apiUrl = "https://api.github.com/repos/$REPO/releases/assets/$assetId"
+        val directUrl = asset.optString("browser_download_url").ifBlank { apiUrl }
+        return UpdateInfo(
+            version = json.optString("tag_name"),
+            notes = json.optString("body"),
+            pageUrl = json.optString("html_url"),
+            downloadUrl = directUrl,
+            size = asset.optLong("size"),
+            sha256 = asset.optString("digest").removePrefix("sha256:").takeIf { it.isNotEmpty() },
+            updatedAt = parseIso(asset.optString("updated_at")),
+            fallbackUrl = if (directUrl != apiUrl) apiUrl else "",
+        )
+    }
 
     /** 远端资产比本机安装时间新 1 分钟以上，才算有更新。 */
     @Suppress("DEPRECATION")
@@ -105,38 +115,90 @@ internal object UpdateChecker {
         onProgress: (Int) -> Unit = {},
     ): File =
         withContext(Dispatchers.IO) {
-            val target = File(context.cacheDir, "update.apk")
-            if (target.exists()) target.delete()
-            val conn = open(info.downloadUrl, acceptOctetStream = true)
+            downloadToFile(File(context.cacheDir, "update.apk"), info, onProgress)
+        }
+
+    /**
+     * 先走直链，失败或 sha256 校验不通过就删除残留并换下一个地址重试。
+     * 进度只在百分比变化时回调，避免 86MB 包每读 64KB 就往主线程 post 一次。
+     */
+    internal fun downloadToFile(
+        target: File,
+        info: UpdateInfo,
+        onProgress: (Int) -> Unit = {},
+    ): File {
+        if (target.exists()) target.delete()
+        val urls = listOf(info.downloadUrl, info.fallbackUrl).filter { it.isNotBlank() }.distinct()
+        var lastError: Throwable? = null
+        for (url in urls) {
             try {
-                if (conn.responseCode !in 200..299) error("HTTP ${conn.responseCode}")
-                // contentLengthLong 是 API 24；minSdk 23，用 int 版本。
-                val total = conn.contentLength.toLong().takeIf { it > 0 } ?: info.size
-                var readTotal = 0L
-                conn.inputStream.use { input ->
-                    target.outputStream().use { output ->
-                        val buffer = ByteArray(64 * 1024)
-                        while (true) {
-                            val count = input.read(buffer)
-                            if (count < 0) break
-                            output.write(buffer, 0, count)
-                            readTotal += count
-                            if (total > 0) onProgress((readTotal * 100 / total).toInt())
-                        }
+                target.delete()
+                downloadFrom(url, target, info.size, onProgress)
+                info.sha256?.let { expected ->
+                    val actual = sha256(target)
+                    if (!actual.equals(expected, ignoreCase = true)) {
+                        error("下载校验失败")
                     }
                 }
-            } finally {
-                conn.disconnect()
+                return target
+            } catch (e: CancellationException) {
+                target.delete()
+                throw e
+            } catch (e: Exception) {
+                target.delete()
+                lastError = e
+                Timber.w(e, "UpdateChecker: download failed via $url")
             }
-            info.sha256?.let { expected ->
-                val actual = sha256(target)
-                if (!actual.equals(expected, ignoreCase = true)) {
-                    target.delete()
-                    error("下载校验失败")
+        }
+        throw lastError ?: error("没有可用的下载地址")
+    }
+
+    private fun downloadFrom(
+        url: String,
+        target: File,
+        expectedSize: Long,
+        onProgress: (Int) -> Unit,
+    ) {
+        // 只有 api.github.com 的资产接口要求 Accept: application/octet-stream；
+        // github.com 直链按浏览器下载习惯发 */*。
+        val accept =
+            if (url.startsWith("https://api.github.com/")) {
+                "application/octet-stream"
+            } else {
+                "*/*"
+            }
+        val conn = open(url, accept)
+        try {
+            if (conn.responseCode !in 200..299) error("HTTP ${conn.responseCode}")
+            // contentLengthLong 是 API 24；minSdk 23，用 int 版本。
+            val total = conn.contentLength.toLong().takeIf { it > 0 } ?: expectedSize
+            var readTotal = 0L
+            var lastPercent = -1
+            fun reportProgress() {
+                if (total <= 0) return
+                val percent = (readTotal * 100 / total).toInt().coerceIn(0, 100)
+                if (percent != lastPercent) {
+                    lastPercent = percent
+                    onProgress(percent)
                 }
             }
-            target
+            reportProgress()
+            conn.inputStream.use { input ->
+                target.outputStream().use { output ->
+                    val buffer = ByteArray(128 * 1024)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        output.write(buffer, 0, count)
+                        readTotal += count
+                        reportProgress()
+                    }
+                }
+            }
+        } finally {
+            conn.disconnect()
         }
+    }
 
     /** 交给系统安装器；调用方负责把失败反馈给用户。 */
     fun install(
@@ -154,16 +216,13 @@ internal object UpdateChecker {
 
     private fun open(
         url: String,
-        acceptOctetStream: Boolean = false,
+        accept: String,
     ): HttpURLConnection =
         (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = CONNECT_TIMEOUT
             readTimeout = READ_TIMEOUT
             instanceFollowRedirects = true
-            setRequestProperty(
-                "Accept",
-                if (acceptOctetStream) "application/octet-stream" else "application/vnd.github+json",
-            )
+            setRequestProperty("Accept", accept)
             setRequestProperty("User-Agent", USER_AGENT)
         }
 
