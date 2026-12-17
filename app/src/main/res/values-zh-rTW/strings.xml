@@ -474,7 +474,7 @@
     <string name="product_privacy_data">隱私與資料</string>
     <string name="product_privacy_data_summary">了解資料使用，管理剪貼簿、短語與單詞</string>
     <string name="product_expert">進階設定</string>
-    <string name="product_expert_summary">自訂輸入設定、詞庫、主題檔案與診斷工具</string>
+    <string name="product_expert_summary">一般與表情設定</string>
     <string name="product_privacy_summary">了解本機輸入、翻譯和語音的資料使用方式</string>
     <string name="product_raised_summary">立體鍵帽與按壓回饋，可搭配下方配色</string>
     <string name="product_selected">已選擇</string>
@@ -606,8 +606,8 @@
 
     <!-- 底部懸浮導覽列標籤（2026-12-17） -->
     <string name="nav_home">首頁</string>
-    <string name="nav_phrases">常用語</string>
-    <string name="nav_theme">主題</string>
+    <string name="nav_stats">數據統計</string>
+    <string name="nav_words">我的單詞</string>
     <string name="nav_settings">設定</string>
 
     <!-- 自訂主題的進階參數摺疊項（2026-12-12） -->

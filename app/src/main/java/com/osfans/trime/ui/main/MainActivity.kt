@@ -257,11 +257,11 @@ class MainActivity : AppCompatActivity() {
     /** 底部悬浮导航：首页 / 常用语 / 主题 / 设置，四个顶层页。 */
     private fun setupFloatingNavBar() {
         binding.floatingNavBar.setItems(
-            listOf(R.string.nav_home, R.string.nav_phrases, R.string.nav_theme, R.string.nav_settings),
+            listOf(R.string.nav_home, R.string.nav_stats, R.string.nav_words, R.string.nav_settings),
             listOf(
                 R.drawable.ic_nav_home_24,
+                R.drawable.ic_nav_stats_24,
                 R.drawable.ic_baseline_book_24,
-                R.drawable.ic_baseline_color_lens_24,
                 R.drawable.ic_baseline_settings_24,
             ),
         ) { index -> navigateTab(index) }
@@ -271,8 +271,8 @@ class MainActivity : AppCompatActivity() {
         val route =
             when (index) {
                 0 -> NavigationRoute.Main
-                1 -> NavigationRoute.CommonPhrases
-                2 -> NavigationRoute.Appearance
+                1 -> NavigationRoute.TypingStats
+                2 -> NavigationRoute.InputFootprints
                 3 -> NavigationRoute.AllSettings
                 else -> return
             }
@@ -287,10 +287,10 @@ class MainActivity : AppCompatActivity() {
         val tab =
             when {
                 dest.hasRoute<NavigationRoute.Main>() -> 0
-                dest.hasRoute<NavigationRoute.TypingStats>() -> 0
-                dest.hasRoute<NavigationRoute.InputFootprints>() -> 0
-                dest.hasRoute<NavigationRoute.CommonPhrases>() -> 1
-                dest.hasRoute<NavigationRoute.Appearance>() -> 2
+                dest.hasRoute<NavigationRoute.TypingStats>() -> 1
+                dest.hasRoute<NavigationRoute.InputFootprints>() -> 2
+                dest.hasRoute<NavigationRoute.CommonPhrases>() -> 2
+                dest.hasRoute<NavigationRoute.Appearance>() -> 3
                 dest.hasRoute<NavigationRoute.AllSettings>() -> 3
                 dest.hasRoute<NavigationRoute.InputPreferences>() -> 3
                 dest.hasRoute<NavigationRoute.Expert>() -> 3

@@ -24,7 +24,7 @@ class FloatingNavBarTest :
         "主布局挂了悬浮导航栏，并给页面留出底部空间" {
             layout shouldContain "com.osfans.trime.ui.main.FloatingNavBar"
             layout shouldContain "@+id/floatingNavBar"
-            layout shouldContain "android:paddingBottom=\"96dp\""
+            layout shouldContain "android:paddingBottom=\"84dp\""
         }
 
         "玻璃圆角底 + 滑动药丸 + FastOutSlowIn 动画" {
@@ -37,11 +37,11 @@ class FloatingNavBarTest :
 
         "四个顶层标签接到对应路由，试打面板联动隐藏" {
             activity shouldContain "R.string.nav_home"
-            activity shouldContain "R.string.nav_phrases"
-            activity shouldContain "R.string.nav_theme"
+            activity shouldContain "R.string.nav_stats"
+            activity shouldContain "R.string.nav_words"
             activity shouldContain "R.string.nav_settings"
-            activity shouldContain "NavigationRoute.CommonPhrases"
-            activity shouldContain "NavigationRoute.Appearance"
+            activity shouldContain "NavigationRoute.TypingStats"
+            activity shouldContain "NavigationRoute.InputFootprints"
             activity shouldContain "NavigationRoute.AllSettings"
             activity shouldContain "setBarVisible(false)"
             activity shouldContain "onDismiss"

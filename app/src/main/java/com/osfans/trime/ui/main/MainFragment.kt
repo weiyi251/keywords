@@ -346,7 +346,7 @@ class AllSettingsFragment : PaddingPreferenceFragment() {
         val ctx = requireContext()
         fun row(
             @StringRes title: Int,
-            @StringRes summary: Int,
+            @StringRes summary: Int?,
             @DrawableRes icon: Int,
             route: NavigationRoute,
         ): Preference = Preference(ctx).apply {
@@ -354,7 +354,7 @@ class AllSettingsFragment : PaddingPreferenceFragment() {
             // （标题在上、描述在下、统一高度）。用默认的单行偏好布局会把标题挤成竖排、
             // 各卡高度不一。条目详情见 res/layout/keywords_preference_entry.xml。
             layoutResource = R.layout.keywords_preference_entry
-            setup(ctx.getString(title), ctx.getString(summary), icon) {
+            setup(ctx.getString(title), summary?.let(ctx::getString), icon) {
                 findNavController().navigateWithAnim(route)
             }
         }
@@ -402,7 +402,7 @@ class AllSettingsFragment : PaddingPreferenceFragment() {
             addPreference(
                 row(
                     R.string.about,
-                    R.string.product_about_summary,
+                    null,
                     R.drawable.ic_baseline_info_24,
                     NavigationRoute.About,
                 ),

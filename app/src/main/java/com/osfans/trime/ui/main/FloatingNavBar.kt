@@ -196,7 +196,7 @@ internal class FloatingNavBar
     ): NavItem {
         val icon =
             ImageView(context).apply {
-                layoutParams = LinearLayout.LayoutParams(dp(24), dp(24))
+                layoutParams = LinearLayout.LayoutParams(dp(22), dp(22))
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 imageTintList = android.content.res.ColorStateList.valueOf(unselectedColor)
             }
@@ -249,10 +249,10 @@ internal class FloatingNavBar
         /** 等价于 Material 的 fast-out-slow-in，纯平台实现，不引额外依赖。 */
         val EASE = PathInterpolator(0.4f, 0f, 0.2f, 1f)
 
-        const val ITEM_WIDTH_DP = 72
-        const val BAR_RADIUS_DP = 30
-        const val INDICATOR_HEIGHT_DP = 48
-        const val INDICATOR_RADIUS_DP = 24
+        const val ITEM_WIDTH_DP = 68
+        const val BAR_RADIUS_DP = 26
+        const val INDICATOR_HEIGHT_DP = 40
+        const val INDICATOR_RADIUS_DP = 20
         const val HIGHLIGHT_TOP = 0x18FFFFFF
     }
 }

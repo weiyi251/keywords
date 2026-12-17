@@ -46,7 +46,7 @@
     <string name="product_privacy_data">Privacy and data</string>
     <string name="product_privacy_data_summary">Learn how data is used; manage clipboard, phrases, and words</string>
     <string name="product_expert">Advanced settings</string>
-    <string name="product_expert_summary">Customize input configuration, dictionaries, theme files, and diagnostic tools</string>
+    <string name="product_expert_summary">General and emoji settings</string>
     <string name="product_privacy_summary">Learn how local input, translation, and speech data is used</string>
     <string name="product_raised_summary">Raised keycaps with press feedback; pair with the color schemes below</string>
     <string name="product_selected">Selected</string>

@@ -485,7 +485,7 @@
     <string name="product_privacy_data">隐私与数据</string>
     <string name="product_privacy_data_summary">了解数据使用，管理剪贴板、短语与单词</string>
     <string name="product_expert">高级设置</string>
-    <string name="product_expert_summary">自定义输入配置、词库、主题文件与诊断工具</string>
+    <string name="product_expert_summary">常规与表情设置</string>
     <string name="product_privacy_summary">了解本地输入、翻译和语音的数据使用方式</string>
     <string name="product_raised_summary">立体键帽与按压反馈，可搭配下方配色</string>
     <string name="product_selected">已选择</string>
@@ -603,8 +603,8 @@
 
     <!-- 底部悬浮导航栏标签（2026-12-17） -->
     <string name="nav_home">首页</string>
-    <string name="nav_phrases">常用语</string>
-    <string name="nav_theme">主题</string>
+    <string name="nav_stats">数据统计</string>
+    <string name="nav_words">我的单词</string>
     <string name="nav_settings">设置</string>
 
     <!-- 自定义主题的高级参数折叠项（2026-12-12） -->
