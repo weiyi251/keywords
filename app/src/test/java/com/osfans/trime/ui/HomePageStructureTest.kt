@@ -89,6 +89,16 @@ class HomePageStructureTest :
             source shouldNotContain "PaletteRow"
         }
 
+        "首页去掉右上角设置按钮与重复的我的单词入口，保留并补齐独立快捷入口" {
+            val source = HOME.readText()
+            source shouldNotContain "ic_keywords_more_vert_24"
+            source shouldNotContain "NavigationRoute.AllSettings"
+            source shouldNotContain "NavigationRoute.InputFootprints"
+            source shouldContain "NavigationRoute.Appearance"
+            source shouldContain "NavigationRoute.CommonPhrases"
+            source shouldContain "ImeStatusPill"
+        }
+
         "三处语言都有首页统计卡与弹窗要用的字符串" {
             listOf(
                 "home_stats_title",
@@ -99,6 +109,18 @@ class HomePageStructureTest :
                 "home_stats_range",
                 "home_try_inline",
                 "home_try_hint",
+                "home_try_clear",
+                "home_ime_active",
+                "home_ime_switch",
+                "home_ime_enable",
+                "home_stats_detail_action",
+                "home_stats_empty_caption",
+                "home_wordbook_summary",
+                "home_theme_summary",
+                "home_section_shortcuts",
+                "home_input_short_summary",
+                "home_translation_short_summary",
+                "home_phrases_short_summary",
                 "keywords_dialog_close",
             ).forEach { key ->
                 HOME_STRINGS.forEach { file ->

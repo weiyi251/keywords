@@ -78,4 +78,18 @@
     <!-- 自定义主题的高级参数折叠项（2026-12-12） -->
     <string name="custom_appearance_advanced">高级玻璃参数</string>
     <string name="custom_appearance_advanced_summary">高光、描边、圆角与颜色</string>
+
+    <!-- 首页精简重构（2026-12-18） -->
+    <string name="home_ime_active">已启用</string>
+    <string name="home_ime_switch">切换输入法</string>
+    <string name="home_ime_enable">去启用</string>
+    <string name="home_stats_detail_action">详情</string>
+    <string name="home_stats_empty_caption">近 30 天 · 打字后自动记录</string>
+    <string name="home_try_clear">清空</string>
+    <string name="home_wordbook_summary">词书高亮与生词</string>
+    <string name="home_theme_summary">浅深配色与键帽</string>
+    <string name="home_section_shortcuts">快捷入口</string>
+    <string name="home_input_short_summary">候选 · 反馈</string>
+    <string name="home_translation_short_summary">离线 · 云翻译</string>
+    <string name="home_phrases_short_summary">高频短语</string>
 </resources>

@@ -613,4 +613,18 @@
     <!-- 自訂主題的進階參數摺疊項（2026-12-12） -->
     <string name="custom_appearance_advanced">進階玻璃參數</string>
     <string name="custom_appearance_advanced_summary">高光、描邊、圓角與顏色</string>
+
+    <!-- 首頁精簡重構（2026-12-18） -->
+    <string name="home_ime_active">已啟用</string>
+    <string name="home_ime_switch">切換輸入法</string>
+    <string name="home_ime_enable">去啟用</string>
+    <string name="home_stats_detail_action">詳情</string>
+    <string name="home_stats_empty_caption">近 30 天 · 打字後自動記錄</string>
+    <string name="home_try_clear">清空</string>
+    <string name="home_wordbook_summary">詞書高亮與生字</string>
+    <string name="home_theme_summary">淺深配色與鍵帽</string>
+    <string name="home_section_shortcuts">快捷入口</string>
+    <string name="home_input_short_summary">候選 · 回饋</string>
+    <string name="home_translation_short_summary">離線 · 雲翻譯</string>
+    <string name="home_phrases_short_summary">高頻短語</string>
 </resources>

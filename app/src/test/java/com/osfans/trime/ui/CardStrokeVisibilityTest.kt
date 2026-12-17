@@ -103,16 +103,20 @@ class CardStrokeVisibilityTest :
             File(HOME_FRAGMENT).readText() shouldContain "R.color.keywords_card_stroke"
         }
 
-        "描边宽度统一 1dp" {
+        "描边宽度：XML 卡片 1dp，首页用 0.5dp 发丝线（不低于 1px）" {
+            // 2026-12-18：首页改成 iOS 极简风，描边收成 0.5dp 发丝线；
+            // 低密度屏上仍保底 1px，不会消失。设置页 XML 卡片维持 1dp。
             File(CARD_DRAWABLE).readText() shouldContain """android:width="1dp""""
             File(SELECTABLE_DRAWABLE).readText() shouldContain """android:width="1dp""""
-            File(HOME_FRAGMENT).readText() shouldContain "strokeWidth = 1"
+            val home = File(HOME_FRAGMENT).readText()
+            home shouldContain "hairlineStrokePx"
+            home shouldContain "0.5f * context.resources.displayMetrics.density"
         }
 
         "首页卡片走统一的 card() 辅助，不再各处裸调 rounded()" {
             // rounded() 支持 stroke 但不传就是无描边；不许再有白卡裸调它。
             val home = File(HOME_FRAGMENT).readText()
-            home shouldContain "private fun card(radius: Int = 20)"
+            home shouldContain "private fun card(radius: Int = 16)"
             // 白卡必须走 card()。深色 hero 卡（keywords_brand_header）除外——
             // 它本身就是深底，不需要靠描边区分。
             Regex("""background = rounded\(surface\)""").containsMatchIn(home) shouldBe false

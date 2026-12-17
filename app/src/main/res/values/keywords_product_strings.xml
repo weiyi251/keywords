@@ -117,4 +117,18 @@
     <!-- 自定义主题的高级参数折叠项（2026-12-12） -->
     <string name="custom_appearance_advanced">Advanced glass</string>
     <string name="custom_appearance_advanced_summary">Highlight, outline, corners and colors</string>
+
+    <!-- 首页精简重构（2026-12-18） -->
+    <string name="home_ime_active">Active</string>
+    <string name="home_ime_switch">Switch keyboard</string>
+    <string name="home_ime_enable">Enable keyboard</string>
+    <string name="home_stats_detail_action">Details</string>
+    <string name="home_stats_empty_caption">Last 30 days · Recorded as you type</string>
+    <string name="home_try_clear">Clear</string>
+    <string name="home_wordbook_summary">Word books &amp; highlights</string>
+    <string name="home_theme_summary">Colors &amp; keycaps</string>
+    <string name="home_section_shortcuts">Shortcuts</string>
+    <string name="home_input_short_summary">Candidates · feedback</string>
+    <string name="home_translation_short_summary">Offline · cloud</string>
+    <string name="home_phrases_short_summary">Quick snippets</string>
 </resources>
