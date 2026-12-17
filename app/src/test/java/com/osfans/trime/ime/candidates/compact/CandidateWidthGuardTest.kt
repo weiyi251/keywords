@@ -28,4 +28,14 @@ class CandidateWidthGuardTest :
             source shouldContain "ceil(candidateTextPaint.measureText(candidate.text))"
             source shouldContain "+ CANDIDATE_TEXT_WIDTH_SAFETY_PX"
         }
+
+        "候选文字视图的宽度必须显式钉成自然宽，不能只靠父链约束" {
+            // 2026-12-17 真机偶发：宽格子里 TextView 被父链量成约一个字宽，裁切线穿过首字。
+            val ui =
+                File("src/main/java/com/osfans/trime/ime/candidates/CandidateItemUi.kt")
+                    .readText()
+            ui shouldContain "sizeSourceToContent(item)"
+            ui shouldContain "lp.width = desired"
+            ui shouldContain "ceil(text.paint.measureText(item.text)).toInt() + CANDIDATE_TEXT_FIT_SAFETY_PX"
+        }
     })

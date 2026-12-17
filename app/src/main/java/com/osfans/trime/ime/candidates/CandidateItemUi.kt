@@ -482,8 +482,31 @@ class CandidateItemUi internal constructor(
             }
         text.gravity = if (alignsLeft()) Gravity.LEFT or Gravity.CENTER_VERTICAL else itemGravity
         alignReadableSource()
+        sizeSourceToContent(item)
         text.text = item.text
         updateCandidateViewport(item)
+    }
+
+    /**
+     * 紧凑格把文字视图宽度显式钉成自然宽（2026-12-17）。
+     *
+     * 之前只靠 wrapContent + ConstraintLayout 链分配宽度：格子本身够宽，但在
+     * ViewHolder 复用/链重排的偶发时序里，文字视图会被父链量成约一个字的宽度，
+     * 裁切线穿过第一个字的右半边，后面的字整颗消失（真机截图：首候选「除了」
+     * 只剩半个「除」）。显式宽度让 onMeasure 走 EXACTLY，不再依赖父链。
+     */
+    private fun sizeSourceToContent(item: CandidateProto) {
+        val desired =
+            if (isExpanded) {
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            } else {
+                ceil(text.paint.measureText(item.text)).toInt() + CANDIDATE_TEXT_FIT_SAFETY_PX
+            }
+        val lp = text.layoutParams
+        if (lp != null && lp.width != desired) {
+            lp.width = desired
+            text.layoutParams = lp
+        }
     }
 
     /**
