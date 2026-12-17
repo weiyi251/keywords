@@ -601,6 +601,12 @@
     <string name="update_install_failed">无法启动安装器</string>
     <string name="update_no_notes">没有更新说明</string>
 
+    <!-- 底部悬浮导航栏标签（2026-12-17） -->
+    <string name="nav_home">首页</string>
+    <string name="nav_phrases">常用语</string>
+    <string name="nav_theme">主题</string>
+    <string name="nav_settings">设置</string>
+
     <!-- 自定义主题的高级参数折叠项（2026-12-12） -->
     <string name="custom_appearance_advanced">高级玻璃参数</string>
     <string name="custom_appearance_advanced_summary">高光、描边、圆角与颜色</string>

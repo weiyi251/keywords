@@ -25,6 +25,7 @@ import androidx.core.view.forEach
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.fragment.NavHostFragment
 import com.osfans.trime.BuildConfig
@@ -47,6 +48,7 @@ class MainActivity : AppCompatActivity() {
 
     private val uiMode by AppPrefs.defaultInstance().advanced.uiMode
 
+    private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
     private var testInputPanel: TestInputPanel? = null
     private var defaultNavigationBarColor: Int = 0
@@ -69,7 +71,7 @@ class MainActivity : AppCompatActivity() {
             .onFailure { Timber.w(it, "Unable to load theme for settings") }
         enableEdgeToEdge()
         defaultNavigationBarColor = window.navigationBarColor
-        val binding = ActivityMainBinding.inflate(layoutInflater)
+        binding = ActivityMainBinding.inflate(layoutInflater)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
             val systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
             val ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime())
@@ -114,6 +116,7 @@ class MainActivity : AppCompatActivity() {
         setupToolbarMenu(binding.mainToolbar.toolbar.menu)
         navController = binding.navHostFragment.getFragment<NavHostFragment>().navController
         navController.graph = NavigationRoute.createGraph(navController)
+        setupFloatingNavBar()
         binding.mainToolbar.toolbar.setNavigationOnClickListener {
             // prevent navigate up when child fragment has enabled `OnBackPressedCallback`
             if (onBackPressedDispatcher.hasEnabledCallbacks()) {
@@ -132,6 +135,11 @@ class MainActivity : AppCompatActivity() {
             }
         }
         testInputPanel = binding.testInputPanel
+        testInputPanel?.onDismiss = { binding.floatingNavBar.setBarVisible(true) }
+        // 面板可见性以布局为准：dismiss 动画结束才翻 isVisible，这里在翻转当帧就把导航栏滑回。
+        binding.testInputPanel.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+            binding.floatingNavBar.setBarVisible(!v.isVisible)
+        }
         viewModel.toolbarTitle.observe(this) {
             binding.mainToolbar.toolbar.title = it
         }
@@ -152,7 +160,10 @@ class MainActivity : AppCompatActivity() {
                 binding.mainToolbar.toolbar.menu.getItem(index).icon?.setTint(toolbarColor)
             }
             updateSystemBars(isMain, isWords)
+            updateFloatingNavBar(dest)
         }
+        // 监听器只回调后续变化；首次进入（含 deep link）主动同步一次选中态。
+        navController.currentDestination?.let(::updateFloatingNavBar)
 
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         processIntent(intent)
@@ -239,7 +250,66 @@ class MainActivity : AppCompatActivity() {
     }
 
     internal fun showTestInputPanel() {
+        binding.floatingNavBar.setBarVisible(false)
         testInputPanel?.show(window)
+    }
+
+    /** 底部悬浮导航：首页 / 常用语 / 主题 / 设置，四个顶层页。 */
+    private fun setupFloatingNavBar() {
+        binding.floatingNavBar.setItems(
+            listOf(R.string.nav_home, R.string.nav_phrases, R.string.nav_theme, R.string.nav_settings),
+            listOf(
+                R.drawable.ic_nav_home_24,
+                R.drawable.ic_baseline_book_24,
+                R.drawable.ic_baseline_color_lens_24,
+                R.drawable.ic_baseline_settings_24,
+            ),
+        ) { index -> navigateTab(index) }
+    }
+
+    private fun navigateTab(index: Int) {
+        val route =
+            when (index) {
+                0 -> NavigationRoute.Main
+                1 -> NavigationRoute.CommonPhrases
+                2 -> NavigationRoute.Appearance
+                3 -> NavigationRoute.AllSettings
+                else -> return
+            }
+        navController.navigate(route) {
+            popUpTo(NavigationRoute.Main) { inclusive = false }
+            launchSingleTop = true
+        }
+    }
+
+    /** 子页面归属于哪个顶层标签；不在清单里的保持当前选中。 */
+    private fun updateFloatingNavBar(dest: NavDestination) {
+        val tab =
+            when {
+                dest.hasRoute<NavigationRoute.Main>() -> 0
+                dest.hasRoute<NavigationRoute.TypingStats>() -> 0
+                dest.hasRoute<NavigationRoute.InputFootprints>() -> 0
+                dest.hasRoute<NavigationRoute.CommonPhrases>() -> 1
+                dest.hasRoute<NavigationRoute.Appearance>() -> 2
+                dest.hasRoute<NavigationRoute.AllSettings>() -> 3
+                dest.hasRoute<NavigationRoute.InputPreferences>() -> 3
+                dest.hasRoute<NavigationRoute.Expert>() -> 3
+                dest.hasRoute<NavigationRoute.PrivacyData>() -> 3
+                dest.hasRoute<NavigationRoute.PrivacyPolicy>() -> 3
+                dest.hasRoute<NavigationRoute.About>() -> 3
+                dest.hasRoute<NavigationRoute.License>() -> 3
+                dest.hasRoute<NavigationRoute.SchemaList>() -> 3
+                dest.hasRoute<NavigationRoute.General>() -> 3
+                dest.hasRoute<NavigationRoute.VirtualKeyboard>() -> 3
+                dest.hasRoute<NavigationRoute.CandidatesWindow>() -> 3
+                dest.hasRoute<NavigationRoute.EmojiCustomization>() -> 3
+                dest.hasRoute<NavigationRoute.Clipboard>() -> 3
+                dest.hasRoute<NavigationRoute.CloudTranslation>() -> 3
+                dest.hasRoute<NavigationRoute.LanguageSettings>() -> 3
+                dest.hasRoute<NavigationRoute.Handwriting>() -> 3
+                else -> null
+            }
+        tab?.let { binding.floatingNavBar.select(it) }
     }
 
     private fun updateSystemBars(isMain: Boolean, isWords: Boolean = false) {

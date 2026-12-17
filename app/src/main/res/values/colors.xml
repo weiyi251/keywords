@@ -39,6 +39,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
       对比度：本值 vs 白色卡片 = 1.68:1；原来的 #E5E5EA 只有 1.26:1。
     -->
     <color name="keywords_card_stroke">#C7C7CC</color>
+
+    <!-- 底部悬浮导航栏（2026-12-17）：玻璃底/描边/选中指示/文字 -->
+    <color name="keywords_nav_glass">#E6FFFFFF</color>
+    <color name="keywords_nav_stroke">#4DFFFFFF</color>
+    <color name="keywords_nav_indicator">#1A1D1D1F</color>
+    <color name="keywords_nav_selected">#1D1D1F</color>
+    <color name="keywords_nav_unselected">#8A8A8E</color>
     <!--
       色块描边（2026-11-15 加）。比卡片描边深两档：
       「面板色调」默认是纯白，在纯白卡片上只用浅灰描边看不出边界，会被当成没画。

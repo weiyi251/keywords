@@ -604,6 +604,12 @@
     <string name="update_install_failed">無法啟動安裝器</string>
     <string name="update_no_notes">沒有更新說明</string>
 
+    <!-- 底部懸浮導覽列標籤（2026-12-17） -->
+    <string name="nav_home">首頁</string>
+    <string name="nav_phrases">常用語</string>
+    <string name="nav_theme">主題</string>
+    <string name="nav_settings">設定</string>
+
     <!-- 自訂主題的進階參數摺疊項（2026-12-12） -->
     <string name="custom_appearance_advanced">進階玻璃參數</string>
     <string name="custom_appearance_advanced_summary">高光、描邊、圓角與顏色</string>

@@ -22,11 +22,22 @@
         android:name="androidx.navigation.fragment.NavHostFragment"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:paddingBottom="96dp"
         app:defaultNavHost="true"
         app:layout_constraintBottom_toTopOf="@id/test_input_panel"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/mainToolbar" />
+
+    <!-- 底部悬浮胶囊导航（2026-12-17）。浮在页面之上，试打面板弹出时由代码隐藏。 -->
+    <com.osfans.trime.ui.main.FloatingNavBar
+        android:id="@+id/floatingNavBar"
+        android:layout_width="wrap_content"
+        android:layout_height="66dp"
+        android:layout_marginBottom="18dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
     <com.osfans.trime.ui.main.TestInputPanel
         android:id="@+id/test_input_panel"

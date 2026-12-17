@@ -24,6 +24,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
       描边要比分隔线更亮才看得出轮廓；vs 卡片 = 1.72:1。
     -->
     <color name="keywords_card_stroke">#5A554C</color>
+
+    <!-- 底部悬浮导航栏（2026-12-17）：深色玻璃 -->
+    <color name="keywords_nav_glass">#CC292723</color>
+    <color name="keywords_nav_stroke">#26F4ECE2</color>
+    <color name="keywords_nav_indicator">#33F4ECE2</color>
+    <color name="keywords_nav_selected">#F4ECE2</color>
+    <color name="keywords_nav_unselected">#9C8E80</color>
     <color name="keywords_swatch_stroke">#8A8378</color>
     <color name="keywords_segment_surface">#302D28</color>
     <!-- 选中胶囊必须比轨道亮；#636366 vs #302D28 = 2.29:1，选中文字 #F4ECE2 压在上面 = 5.1:1 -->

@@ -325,6 +325,9 @@ constructor(
         WindowCompat.getInsetsController(window, input).show(WindowInsetsCompat.Type.ime())
     }
 
+    /** 试打面板收起后回调：底部悬浮导航栏据此滑回（2026-12-17）。 */
+    var onDismiss: (() -> Unit)? = null
+
     fun dismiss() {
         if (!isVisible) return
         input.clearFocus()
@@ -333,6 +336,7 @@ constructor(
             .setListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
                     isVisible = false
+                    onDismiss?.invoke()
                 }
             })
         inputMethodManager.hideSoftInputFromWindow(windowToken, 0)
