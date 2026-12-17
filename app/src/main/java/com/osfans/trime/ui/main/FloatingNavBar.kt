@@ -32,7 +32,7 @@ import splitties.dimensions.dp
  *
  * 设计：半透明玻璃底（浅色偏白 / 深色偏暗）+ 一圈细描边 + 顶部高光 + 投影；
  * 4 个等宽标签，选中项有一枚圆角「药丸」指示器从左滑到右（FastOutSlowIn），
- * 同时图标轻微放大、标签加粗。全部用代码构建，避免 XML 里再维护一套尺寸。
+ * 去掉点击波纹与图标缩放反馈，只保留指示器滑动动效。全部用代码构建，避免 XML 里再维护一套尺寸。
  *
  * 指示器宽度固定 = [ITEM_WIDTH_DP]，因此平移量就是 index * itemWidth；
  * 首次布局不播放动画，避免刚进页面时药丸从左上角滑出来。
@@ -92,6 +92,7 @@ internal class FloatingNavBar
                 setStroke(dp(1), stroke)
             }
         background = LayerDrawable(arrayOf(highlight, body))
+        setPadding(dp(BAR_HORIZONTAL_PADDING_DP), 0, dp(BAR_HORIZONTAL_PADDING_DP), 0)
         ViewCompat.setElevation(this, dp(14).toFloat())
         clipToPadding = false
         addView(indicator)
@@ -129,13 +130,6 @@ internal class FloatingNavBar
                 android.content.res.ColorStateList.valueOf(if (active) selectedColor else unselectedColor)
             item.label.setTextColor(if (active) selectedColor else unselectedColor)
             item.label.setTypeface(null, if (active) Typeface.BOLD else Typeface.NORMAL)
-            item.icon
-                .animate()
-                .scaleX(if (active) 1.1f else 1f)
-                .scaleY(if (active) 1.1f else 1f)
-                .setDuration(if (animate && !firstSelection) 220L else 0L)
-                .setInterpolator(EASE)
-                .start()
         }
         val target = (index * itemWidth).toFloat()
         if (animate && !firstSelection && isAttachedToWindow) {
@@ -196,19 +190,19 @@ internal class FloatingNavBar
     ): NavItem {
         val icon =
             ImageView(context).apply {
-                layoutParams = LinearLayout.LayoutParams(dp(22), dp(22))
+                layoutParams = LinearLayout.LayoutParams(dp(21), dp(21))
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 imageTintList = android.content.res.ColorStateList.valueOf(unselectedColor)
             }
         val label =
             TextView(context).apply {
                 text = context.getString(labelRes)
-                textSize = 10f
+                textSize = 10.5f
                 gravity = Gravity.CENTER
                 setTextColor(unselectedColor)
                 layoutParams =
                     LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
-                        topMargin = dp(4)
+                        topMargin = dp(2)
                     }
             }
         val root =
@@ -217,19 +211,6 @@ internal class FloatingNavBar
                 gravity = Gravity.CENTER
                 isClickable = true
                 isFocusable = true
-                val a =
-                    context.obtainStyledAttributes(
-                        null,
-                        intArrayOf(android.R.attr.selectableItemBackgroundBorderless),
-                        0,
-                        0,
-                    )
-                try {
-                    val resId = a.getResourceId(0, 0)
-                    if (resId != 0) setBackgroundResource(resId)
-                } finally {
-                    a.recycle()
-                }
                 addView(icon)
                 addView(label)
                 setOnClickListener { onClick?.invoke(index) }
@@ -249,10 +230,11 @@ internal class FloatingNavBar
         /** 等价于 Material 的 fast-out-slow-in，纯平台实现，不引额外依赖。 */
         val EASE = PathInterpolator(0.4f, 0f, 0.2f, 1f)
 
-        const val ITEM_WIDTH_DP = 68
-        const val BAR_RADIUS_DP = 26
-        const val INDICATOR_HEIGHT_DP = 40
-        const val INDICATOR_RADIUS_DP = 20
+        const val ITEM_WIDTH_DP = 80
+        const val BAR_HORIZONTAL_PADDING_DP = 6
+        const val BAR_RADIUS_DP = 29
+        const val INDICATOR_HEIGHT_DP = 46
+        const val INDICATOR_RADIUS_DP = 23
         const val HIGHLIGHT_TOP = 0x18FFFFFF
     }
 }

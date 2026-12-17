@@ -7,6 +7,7 @@ package com.osfans.trime.ui
 
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import java.io.File
 
 /**
@@ -27,12 +28,16 @@ class FloatingNavBarTest :
             layout shouldContain "android:paddingBottom=\"84dp\""
         }
 
-        "玻璃圆角底 + 滑动药丸 + FastOutSlowIn 动画" {
+        "玻璃圆角底 + 滑动药丸 + FastOutSlowIn 动画；去掉点击波纹与图标缩放反馈，并适当加宽" {
             bar shouldContain "LayerDrawable"
             bar shouldContain "cornerRadius"
             bar shouldContain "keywords_nav_glass"
             bar shouldContain "translationX"
             bar shouldContain "PathInterpolator"
+            bar shouldContain "ITEM_WIDTH_DP = 80"
+            bar shouldNotContain "selectableItemBackgroundBorderless"
+            bar shouldNotContain "scaleX("
+            bar shouldNotContain "scaleY("
         }
 
         "四个顶层标签接到对应路由，试打面板联动隐藏" {
