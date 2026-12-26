@@ -7,20 +7,22 @@ package com.osfans.trime.ime.candidates.compact
 
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import java.io.File
 
 /**
- * 候选末字偶发被裁的守卫（2026-12-12）。
+ * 候选末字偶发被裁的守卫（2026-12-12 起）。
  *
- * `measureText()` 是 float、格子宽是 Int。原来用 `roundToInt()`，.5 以下会被舍小；
- * TextLayout 排字按字形 float 宽度进位，于是「我希望」这种刚好占满一行的词，
- * 末字右边缘会越过格子被 HorizontalScrollView 裁掉。修法是向上取整 + 2px 余量。
+ * 2026-12-26 复查「晚了→晚、控制→控，点击上屏全词正确」：12-17 的「手钉像素宽
+ * `lp.width = desired` + `Mode.None` 手绘 drawText」在链重排/格子复用时仍偶发让文字视图
+ * 拿到约一个字宽，把末字静默裁掉。紧凑候选字因此交回 TextView 原生测量与绘制，并恢复
+ * wrapContent（格宽仍由 `ensureCandidateTextFits` 保底，不缩字号也不加省略号）。
  *
- * 纯测量逻辑在 Paint 上，JVM 单测跑不了，所以守源码字面量。
+ * 本项目无 Robolectric，视图测量/绘制跑不了 JVM 单测，故守源码不变量。
  */
 class CandidateWidthGuardTest :
     StringSpec({
-        "候选字宽度必须向上取整并带 2px 安全余量" {
+        "排版端候选字宽度必须向上取整并带 2px 安全余量" {
             val source =
                 File("src/main/java/com/osfans/trime/ime/candidates/compact/CompactCandidateDelegate.kt")
                     .readText()
@@ -29,13 +31,52 @@ class CandidateWidthGuardTest :
             source shouldContain "+ CANDIDATE_TEXT_WIDTH_SAFETY_PX"
         }
 
-        "候选文字视图的宽度必须显式钉成自然宽，不能只靠父链约束" {
-            // 2026-12-17 真机偶发：宽格子里 TextView 被父链量成约一个字宽，裁切线穿过首字。
+        "紧凑候选字必须走 TextView 原生测量与绘制，且保持 wrapContent 不加省略号" {
             val ui =
                 File("src/main/java/com/osfans/trime/ime/candidates/CandidateItemUi.kt")
                     .readText()
-            ui shouldContain "sizeSourceToContent(item)"
-            ui shouldContain "lp.width = desired"
-            ui shouldContain "ceil(text.paint.measureText(item.text)).toInt() + CANDIDATE_TEXT_FIT_SAFETY_PX"
+            // 紧凑模式（!isExpanded）开启原生路径，并显式关闭 ellipsize
+            ui shouldContain "useNativeLayout = !isExpanded"
+            ui shouldContain "if (useNativeLayout) ellipsize = null"
+            // sizeSourceToContent 不再手钉像素宽，而是统一恢复 WRAP_CONTENT
+            val sizeBody =
+                Regex("""private fun sizeSourceToContent\(\) \{[\s\S]*?\n    \}""")
+                    .find(ui)
+                    ?.value.orEmpty()
+            sizeBody shouldContain "lp.width = ViewGroup.LayoutParams.WRAP_CONTENT"
+            sizeBody shouldNotContain "measureText"
+            sizeBody shouldNotContain "lp.width = desired"
+            // 格宽保底仍在：格子不够宽时用视图 Paint 复核撑开，给 wrapContent 足够的 AT_MOST 空间
+            ui shouldContain "ensureCandidateTextFits(item)"
+            ui shouldContain "text.paint.measureText(item.text)"
+            ui shouldContain "params.width = required"
+        }
+
+        "AutoScaleTextView 在 useNativeLayout 下必须把测量、布局、绘制和基线全部交回 TextView" {
+            val astv =
+                File("src/main/java/com/osfans/trime/ime/core/AutoScaleTextView.kt")
+                    .readText()
+            val measureBody =
+                Regex("""override fun onMeasure\([\s\S]*?\n    \}""")
+                    .find(astv)
+                    ?.value.orEmpty()
+            measureBody shouldContain "if (wrapsText || useNativeLayout)"
+            measureBody shouldContain "super.onMeasure(widthMeasureSpec, heightMeasureSpec)"
+
+            val drawBody =
+                Regex("""override fun onDraw\(canvas: Canvas\) \{[\s\S]*?\n    \}""")
+                    .find(astv)
+                    ?.value.orEmpty()
+            drawBody shouldContain "if (wrapsText || useNativeLayout)"
+            drawBody shouldContain "super.onDraw(canvas)"
+
+            val layoutBody =
+                Regex("""override fun onLayout\([\s\S]*?\n    \}""")
+                    .find(astv)
+                    ?.value.orEmpty()
+            layoutBody shouldContain "if (useNativeLayout)"
+            layoutBody shouldContain "super.onLayout(changed, left, top, right, bottom)"
+
+            astv shouldContain "if (useNativeLayout) return super.getBaseline()"
         }
     })

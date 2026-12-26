@@ -196,6 +196,10 @@ class CandidateItemUi internal constructor(
             this.textSize = this@CandidateItemUi.textSize
             typeface = textFont
             isSingleLine = true
+            // 紧凑候选字交回 TextView 原生测量/绘制，宽度 wrapContent、永不省略末字；
+            // 展开视图保留原 AutoScaleTextView 自绘路径。
+            useNativeLayout = !isExpanded
+            if (useNativeLayout) ellipsize = null
             gravity = itemGravity
             scaleMode = AutoScaleTextView.Mode.Proportional
         }
@@ -482,29 +486,23 @@ class CandidateItemUi internal constructor(
             }
         text.gravity = if (alignsLeft()) Gravity.LEFT or Gravity.CENTER_VERTICAL else itemGravity
         alignReadableSource()
-        sizeSourceToContent(item)
+        sizeSourceToContent()
         text.text = item.text
         updateCandidateViewport(item)
     }
 
     /**
-     * 紧凑格把文字视图宽度显式钉成自然宽（2026-12-17）。
+     * 紧凑候选字保持 wrapContent，宽度交给 TextView 原生 Layout 自己量足（2026-12-26）。
      *
-     * 之前只靠 wrapContent + ConstraintLayout 链分配宽度：格子本身够宽，但在
-     * ViewHolder 复用/链重排的偶发时序里，文字视图会被父链量成约一个字的宽度，
-     * 裁切线穿过第一个字的右半边，后面的字整颗消失（真机截图：首候选「除了」
-     * 只剩半个「除」）。显式宽度让 onMeasure 走 EXACTLY，不再依赖父链。
+     * 12-17 曾把 `lp.width` 手钉成 `measureText + 2` 像素，但格内 `Mode.None` 自绘在链重排/
+     * ViewHolder 复用时仍会偶发拿到约一个字宽的视图宽，把「晚了」画成「晚」、「控制」画成「控」。
+     * 原生路径下 `useNativeLayout` 走 `super.onMeasure`/`super.onDraw`，wrapContent 按完整字串
+     * 排版宽度测量，格宽则由 `ensureCandidateTextFits` 保底（不缩字号、不加省略号）。
      */
-    private fun sizeSourceToContent(item: CandidateProto) {
-        val desired =
-            if (isExpanded) {
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            } else {
-                ceil(text.paint.measureText(item.text)).toInt() + CANDIDATE_TEXT_FIT_SAFETY_PX
-            }
+    private fun sizeSourceToContent() {
         val lp = text.layoutParams
-        if (lp != null && lp.width != desired) {
-            lp.width = desired
+        if (lp != null && lp.width != ViewGroup.LayoutParams.WRAP_CONTENT) {
+            lp.width = ViewGroup.LayoutParams.WRAP_CONTENT
             text.layoutParams = lp
         }
     }

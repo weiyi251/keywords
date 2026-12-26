@@ -52,6 +52,13 @@ constructor(
             invalidate()
         }
 
+    /**
+     * 交给 TextView 原生 onMeasure/onDraw：用于紧凑候选字这类「绝不可裁末字、也不缩放」的单行文字。
+     * 自定义路径靠缓存 textBounds 与手算 translate/像素钉宽，一旦视图宽小于串宽就会静默裁掉末字；
+     * 原生路径由 TextView 自己的 Layout 排字与绘制，宽度 wrapContent 时自然量足。
+     */
+    var useNativeLayout = false
+
     private lateinit var text: CharSequence
 
     private var needsMeasureText = true
@@ -93,7 +100,7 @@ constructor(
         widthMeasureSpec: Int,
         heightMeasureSpec: Int,
     ) {
-        if (wrapsText) {
+        if (wrapsText || useNativeLayout) {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
             return
         }
@@ -168,6 +175,10 @@ constructor(
         right: Int,
         bottom: Int,
     ) {
+        if (useNativeLayout) {
+            super.onLayout(changed, left, top, right, bottom)
+            return
+        }
         if (needsCalculateTransform) {
             calculateTransform(right - left, bottom - top)
             needsCalculateTransform = false
@@ -243,7 +254,7 @@ constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
-        if (wrapsText) {
+        if (wrapsText || useNativeLayout) {
             super.onDraw(canvas)
             return
         }
@@ -264,6 +275,7 @@ constructor(
     override fun getTextScaleX(): Float = textScaleX
 
     override fun getBaseline(): Int {
+        if (useNativeLayout) return super.getBaseline()
         val baseline = -fontMetrics.top * textScaleY
         // Prevent NaN or Infinity from causing crash
         return if (baseline.isNaN() || baseline.isInfinite()) {

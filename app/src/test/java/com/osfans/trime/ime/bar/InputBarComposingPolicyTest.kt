@@ -101,7 +101,8 @@ class InputBarComposingPolicyTest :
             // 或者只画一行被裁掉（draw 还在手绘）。setText 里同步给父类是关键的那一步。
             val view = File(AUTO_SCALE).readText()
             view shouldContain "private val wrapsText: Boolean"
-            view.split("if (wrapsText) {").size - 1 shouldBe 2
+            // 换行（wrapsText）与紧凑候选字原生模式（useNativeLayout）共用同一组 measure/draw 交回分支
+            view.split("if (wrapsText || useNativeLayout) {").size - 1 shouldBe 2
             view shouldContain "super.setText(charSequence, bufferType)"
         }
 
