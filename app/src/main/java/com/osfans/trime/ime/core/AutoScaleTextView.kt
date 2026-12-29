@@ -9,6 +9,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.text.Layout
 import android.text.TextUtils
 import android.util.AttributeSet
 import android.view.Gravity
@@ -101,6 +102,21 @@ constructor(
         heightMeasureSpec: Int,
     ) {
         if (wrapsText || useNativeLayout) {
+            if (useNativeLayout) {
+                val naturalWidth = naturalLayoutWidth()
+                val mode = MeasureSpec.getMode(widthMeasureSpec)
+                val width =
+                    if (mode == MeasureSpec.EXACTLY) {
+                        maxOf(MeasureSpec.getSize(widthMeasureSpec), naturalWidth)
+                    } else {
+                        naturalWidth
+                    }
+                super.onMeasure(
+                    MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                    heightMeasureSpec,
+                )
+                return
+            }
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
             return
         }
@@ -126,6 +142,16 @@ constructor(
         MeasureSpec.EXACTLY -> specSize
         MeasureSpec.AT_MOST -> min(calculatedSize, specSize)
         else -> calculatedSize
+    }
+
+    private fun naturalLayoutWidth(): Int {
+        val textWidth =
+            if (!::text.isInitialized || text.isEmpty()) {
+                0
+            } else {
+                ceil(Layout.getDesiredWidth(text, paint)).toInt() + 1
+            }
+        return textWidth + paddingLeft + paddingRight
     }
 
     private fun measureTextBounds(): Rect {

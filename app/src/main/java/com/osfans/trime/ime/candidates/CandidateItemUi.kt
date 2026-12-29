@@ -10,6 +10,7 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.Rect
 import android.provider.Settings
+import android.text.Layout
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.MotionEvent
@@ -58,7 +59,6 @@ import splitties.views.dsl.constraintlayout.centerInParent
 import splitties.views.dsl.constraintlayout.centerVertically
 import splitties.views.dsl.constraintlayout.constraintLayout
 import splitties.views.dsl.constraintlayout.endOfParent
-import splitties.views.dsl.constraintlayout.endToStartOf
 import splitties.views.dsl.constraintlayout.lParams
 import splitties.views.dsl.constraintlayout.matchConstraints
 import splitties.views.dsl.constraintlayout.startOfParent
@@ -76,7 +76,30 @@ import splitties.views.horizontalPadding
 import kotlin.math.ceil
 
 /** 候选字实际测量与格子宽之间的余量：吸收 float→Int 舍入与字形墨迹外溢。 */
-private const val CANDIDATE_TEXT_FIT_SAFETY_PX = 2
+internal const val CANDIDATE_TEXT_FIT_SAFETY_PX = 2
+
+internal fun candidateRequiredCellWidth(
+    textMeasuredWidth: Float,
+    commentMeasuredWidth: Float,
+    commentOnRight: Boolean,
+    commentGapPx: Int,
+    horizontalPaddingPx: Int,
+): Int {
+    val textWidth = ceil(textMeasuredWidth).toInt() + CANDIDATE_TEXT_FIT_SAFETY_PX
+    val commentWidth =
+        if (commentMeasuredWidth <= 0f) {
+            0
+        } else {
+            ceil(commentMeasuredWidth).toInt() + commentGapPx
+        }
+    val contentWidth =
+        if (commentOnRight) {
+            textWidth + commentWidth
+        } else {
+            maxOf(textWidth, commentWidth)
+        }
+    return contentWidth + horizontalPaddingPx * 2
+}
 
 class CandidateItemUi internal constructor(
     override val ctx: Context,
@@ -256,18 +279,13 @@ class CandidateItemUi internal constructor(
                         // 底对齐而不是居中：候选字行比字形高，居中留下的下半段空隙会推高译文条。
                         bottomOfParent()
                         startOfParent()
-                        endToStartOf(comment)
-                        horizontalChainStyle = ConstraintLayout.LayoutParams.CHAIN_PACKED
-                        horizontalBias = 0.5f
                     },
                 )
                 add(
                     comment,
                     lParams(wrapContent, wrapContent) {
                         startToEndOf(text, ctx.dp(1))
-                        endOfParent()
                         baselineToBaselineOf(text)
-                        horizontalChainStyle = ConstraintLayout.LayoutParams.CHAIN_PACKED
                     },
                 )
             }
@@ -604,21 +622,19 @@ class CandidateItemUi internal constructor(
     private fun ensureCandidateTextFits(item: CandidateProto) {
         val params = root.layoutParams ?: return
         if (params.width <= 0) return
-        val textWidth = ceil(text.paint.measureText(item.text)).toInt() + CANDIDATE_TEXT_FIT_SAFETY_PX
-        val commentWidth =
-            if (item.comment.isEmpty()) {
-                0
-            } else {
-                ceil(comment.paint.measureText(item.comment)).toInt() + ctx.dp(1)
-            }
-        val contentWidth =
-            when (commentPosition) {
-                GeneralStyle.CommentPosition.RIGHT -> textWidth + commentWidth
-                GeneralStyle.CommentPosition.TOP,
-                GeneralStyle.CommentPosition.OVERLAY,
-                -> maxOf(textWidth, commentWidth)
-            }
-        val required = contentWidth + ctx.dp(theme.generalStyle.candidatePadding) * 2
+        val textWidth =
+            maxOf(
+                text.paint.measureText(item.text),
+                Layout.getDesiredWidth(item.text, text.paint),
+            )
+        val required =
+            candidateRequiredCellWidth(
+                textMeasuredWidth = textWidth,
+                commentMeasuredWidth = comment.paint.measureText(item.comment),
+                commentOnRight = commentPosition == GeneralStyle.CommentPosition.RIGHT,
+                commentGapPx = ctx.dp(1),
+                horizontalPaddingPx = ctx.dp(theme.generalStyle.candidatePadding),
+            )
         if (params.width < required) {
             params.width = required
             root.layoutParams = params

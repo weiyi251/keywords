@@ -5,10 +5,14 @@
 
 package com.osfans.trime.ime.candidates.compact
 
+import com.osfans.trime.ime.candidates.candidateRequiredCellWidth
 import io.kotest.core.spec.style.StringSpec
+import io.kotest.matchers.ints.shouldBeGreaterThan
+import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import java.io.File
+import kotlin.math.ceil
 
 /**
  * 候选末字偶发被裁的守卫（2026-12-12 起）。
@@ -78,5 +82,85 @@ class CandidateWidthGuardTest :
             layoutBody shouldContain "super.onLayout(changed, left, top, right, bottom)"
 
             astv shouldContain "if (useNativeLayout) return super.getBaseline()"
+        }
+
+        "边界宽度：格宽刚好等于候选字自然宽时仍要留下完整字形宽" {
+            val padding = 27
+            val required =
+                candidateRequiredCellWidth(
+                    textMeasuredWidth = 110.0f,
+                    commentMeasuredWidth = 0f,
+                    commentOnRight = true,
+                    commentGapPx = 3,
+                    horizontalPaddingPx = padding,
+                )
+            required shouldBe 166
+            (required - padding * 2) shouldBeGreaterThan ceil(110.0f).toInt()
+        }
+
+        "测量宽度带小数时先向上取整再留 2px 余量" {
+            val padding = 27
+            val measured = 110.4f
+            val required =
+                candidateRequiredCellWidth(
+                    textMeasuredWidth = measured,
+                    commentMeasuredWidth = 0f,
+                    commentOnRight = true,
+                    commentGapPx = 3,
+                    horizontalPaddingPx = padding,
+                )
+            required shouldBe 167
+            (required - padding * 2) shouldBeGreaterThan ceil(measured).toInt()
+        }
+
+        "右侧注释把注释宽与间隔一起计入，顶部/叠加取较大值" {
+            val right =
+                candidateRequiredCellWidth(
+                    textMeasuredWidth = 110.0f,
+                    commentMeasuredWidth = 104.2f,
+                    commentOnRight = true,
+                    commentGapPx = 3,
+                    horizontalPaddingPx = 27,
+                )
+            right shouldBe 112 + 108 + 54
+            val stacked =
+                candidateRequiredCellWidth(
+                    textMeasuredWidth = 110.0f,
+                    commentMeasuredWidth = 104.2f,
+                    commentOnRight = false,
+                    commentGapPx = 3,
+                    horizontalPaddingPx = 27,
+                )
+            stacked shouldBe 112 + 54
+        }
+
+        "右侧注释不再走可压缩的水平链，文字只锚左侧" {
+            val ui =
+                File("src/main/java/com/osfans/trime/ime/candidates/CandidateItemUi.kt")
+                    .readText()
+            ui shouldNotContain "endToStartOf(comment)"
+            ui shouldContain "startToEndOf(text, ctx.dp(1))"
+            val rightBranch =
+                ui.substringAfter("GeneralStyle.CommentPosition.RIGHT -> {")
+                    .substringBefore("GeneralStyle.CommentPosition.TOP -> {")
+            rightBranch shouldNotContain "horizontalChainStyle"
+            rightBranch shouldNotContain "horizontalBias"
+            rightBranch shouldNotContain "endOfParent"
+            ui shouldContain "candidateRequiredCellWidth("
+            ui shouldContain "Layout.getDesiredWidth(item.text, text.paint)"
+        }
+
+        "紧凑候选字原生测量按完整串宽兜底，不被 AT_MOST 压窄" {
+            val astv =
+                File("src/main/java/com/osfans/trime/ime/core/AutoScaleTextView.kt")
+                    .readText()
+            val measureBody =
+                Regex("""override fun onMeasure\([\s\S]*?\n    \}""")
+                    .find(astv)
+                    ?.value.orEmpty()
+            measureBody shouldContain "if (useNativeLayout)"
+            measureBody shouldContain "naturalLayoutWidth()"
+            measureBody shouldContain "MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY)"
+            astv shouldContain "Layout.getDesiredWidth(text, paint)"
         }
     })
